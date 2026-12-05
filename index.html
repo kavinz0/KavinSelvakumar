@@ -678,6 +678,45 @@ nav{transition:opacity .5s .8s,background .3s,border-color .3s}
 .stage.focusing .bp.hot{pointer-events:none}
 @media (max-width:760px){.scr-cap{top:calc(50% + var(--sh)/2 + 12px);width:min(92vw,520px);translate:-50% 0;padding:14px 16px;border-radius:16px;background:rgb(12 14 20/.88);flex-direction:column;align-items:stretch;gap:12px}
   .scr-cap a{justify-content:center}.scr-nav{opacity:1;width:34px;height:34px}.scr-back kbd{display:none}}
+/* the door to the garage, and the garage itself */
+.bd-gar{position:absolute;left:clamp(12px,2vw,30px);top:50%;translate:0 -50%;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 12px;border:0;border-radius:14px;background:rgb(16 18 24/.82);color:#fff;cursor:pointer;text-align:left;transition:background .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bd-gar>span:first-child{font:800 18px Manrope,sans-serif;color:#7fe0ff;animation:nudgeL 1.6s ease-in-out infinite}.bd-gar b{display:block;font:900 14px Unbounded,sans-serif}.bd-gar small{display:block;font:700 11px Manrope,sans-serif;color:rgb(255 255 255/.65)}
+.bd-gar:hover{background:rgb(16 18 24/.95);transform:translateX(-3px)}.bd-gar:active{transform:scale(.96)}.bd-gar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.garage{position:absolute;inset:0;z-index:12;overflow:hidden;background:#6f7276;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform 1s cubic-bezier(.2,.9,.3,1);font-family:Manrope,sans-serif;color:#16181d;touch-action:none}
+.garage.on{opacity:1;transform:none}.garage[hidden]{display:none}
+.stage.ingarage .cam,.stage.ingarage .floorc{visibility:hidden;transition:visibility 0s .7s}
+#gcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgb(10 10 14/.4))}
+.g-hots{position:absolute;inset:0}
+.g-hot{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;outline:none;transition:opacity .3s}
+.g-hot::after{content:"";position:absolute;inset:-4px;border-radius:10px;box-shadow:0 0 0 1.5px rgb(255 255 255/.95),0 0 18px 2px rgb(255 255 255/.25);background:rgb(255 255 255/.05);opacity:0;transition:opacity .22s;pointer-events:none}
+.g-hot:hover::after,.g-hot:focus-visible::after{opacity:1}
+.g-hot.fresh::before{content:"";position:absolute;inset:-4px;border:1.5px solid rgb(255 255 255/.75);border-radius:10px;animation:fresh 3.2s ease-in-out infinite;pointer-events:none}
+.garage.near .g-hot{pointer-events:none;opacity:0}
+.g-ui{transition:opacity .35s}.garage.near .g-ui{opacity:0;pointer-events:none}
+.g-tip{position:absolute;z-index:3;translate:-50% 0;padding:7px 11px;border-radius:10px;background:#fff;color:#14161c;font:800 13px Manrope,sans-serif;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none;box-shadow:0 10px 24px -10px rgb(0 0 0/.5)}.g-tip.on{opacity:1}
+.g-head{position:absolute;left:clamp(16px,2.4vw,36px);top:clamp(14px,2.4vh,30px);display:grid;gap:2px;padding:9px 14px;border-radius:12px;background:rgb(16 18 24/.8);color:#fff}
+.g-head small{font:800 10px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffd36e}.g-head b{font:900 16px Unbounded,sans-serif}
+.g-back{position:absolute;right:clamp(16px,2.4vw,36px);top:clamp(14px,2.4vh,30px);display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;padding:10px 16px;border-radius:12px;background:rgb(16 18 24/.82);color:#fff;font:800 14px Manrope,sans-serif;white-space:nowrap;transition:background .2s,transform .2s,opacity .35s}
+.g-back:hover{background:rgb(16 18 24/.96)}.g-back:active{transform:scale(.96)}.g-back:focus-visible,.g-card a:focus-visible{outline:3px solid #2f8cff;outline-offset:3px}
+.g-back kbd{font:700 11px Manrope,sans-serif;padding:2px 6px;border-radius:5px;background:rgb(255 255 255/.16)}
+.g-step{opacity:0;pointer-events:none}.garage.near .g-step{opacity:1;pointer-events:auto}
+.garage .bd-hint{color:#fff}
+.g-panel{position:absolute;z-index:4;top:50%;translate:0 -50%;width:min(440px,40vw);max-height:80%;overflow:auto;overscroll-behavior:contain;padding:28px 26px 22px;border-radius:22px;background:#fbfaf7;box-shadow:0 40px 90px -30px rgb(0 0 0/.6);opacity:0;transform:translateY(14px) scale(.98);transition:opacity .35s ease,transform .45s cubic-bezier(.2,1,.3,1)}
+.g-panel[hidden]{display:none}.g-panel.on{opacity:1;transform:none}
+.g-panel.side-r{right:clamp(16px,3vw,48px)}.g-panel.side-l{left:clamp(16px,3vw,48px)}
+.g-panel.side-c{top:auto;bottom:clamp(14px,3vh,28px);left:50%;translate:-50% 0;width:min(620px,92vw)}
+.g-kick{color:#a0731a;font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.g-panel h3{margin:6px 40px 10px 0;font:900 clamp(22px,2.4vw,30px)/1.08 Unbounded,sans-serif;letter-spacing:-.01em}
+.g-panel>div>p{margin:0;color:#4b4f59;font:500 15px/1.55 Manrope,sans-serif}
+.g-list{display:grid;gap:10px;margin-top:16px}
+.g-card{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;padding:10px;border-radius:14px;background:#f0eee8}
+.g-card:not(:has(img)){grid-template-columns:1fr;padding:12px 14px}
+.g-card img{width:104px;height:66px;object-fit:cover;object-position:top;border-radius:8px;display:block}
+.g-card b{display:block;font:800 15px/1.25 Manrope,sans-serif}.g-card span{display:block;margin-top:3px;color:#4b4f59;font:500 14px/1.45 Manrope,sans-serif}
+.g-card a{display:inline-flex;gap:6px;margin-top:8px;padding:7px 12px;border-radius:9px;background:#16181d;color:#fff;font:800 13px Manrope,sans-serif;text-decoration:none;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.g-card a:hover{transform:translateY(-2px)}
+@media (max-width:760px){.g-panel,.g-panel.side-r,.g-panel.side-l,.g-panel.side-c{left:8px;right:8px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);translate:none;width:auto;max-height:54%;padding:22px 18px 18px;border-radius:20px}
+  .g-back kbd{display:none}.g-back{padding:9px 13px}.g-head{padding:7px 11px}.g-head b{font-size:14px}.bd-gar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 70px);translate:none}}
 /* monitor: a small projects app */
 .bd-sheet.k-monitor{width:min(980px,94vw);padding:0;background:#16171b;color:#f2f2f2;border:10px solid #f2f2f0;border-radius:18px}
 .k-monitor .bd-x{background:rgb(255 255 255/.12);color:#fff;top:6px;right:8px;width:30px;height:30px;font-size:20px}
@@ -827,6 +866,7 @@ nav{transition:opacity .5s .8s,background .3s,border-color .3s}
   <button class="edgego l" id="edgeBed" type="button"><b aria-hidden="true">←</b> Bedroom</button>
   <section class="bedroom" id="bedroom" aria-label="Bedroom" hidden>
     <button class="bd-back bd-ui" id="bdBack" type="button">Back to the window <span aria-hidden="true">→</span> <kbd>Esc</kbd></button>
+    <button class="bd-gar bd-ui" id="bdGar" type="button"><span aria-hidden="true">←</span><span><b>Garage</b><small>Engineering</small></span></button>
     <p class="bd-hint bd-ui" id="bdHint"><i aria-hidden="true"></i>Anything outlined opens something</p>
     <div class="bd-now" id="bdNow" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span><small>Now listening</small><b></b><small></small></span><button type="button" id="bdNowBtn">Pause</button></div>
     <div class="bd-tip" id="bdTip" aria-hidden="true"></div>
@@ -839,6 +879,16 @@ nav{transition:opacity .5s .8s,background .3s,border-color .3s}
     </div>
     <div class="bd-scrim" id="bdScrim" hidden></div>
     <div class="bd-sheet" id="bdSheet" role="dialog" aria-modal="true" aria-label="Details" hidden><button class="bd-x" id="bdX" type="button" aria-label="Close">×</button><div class="bd-body" id="bdBody"></div></div>
+  </section>
+  <section class="garage" id="garage" aria-label="The garage: my engineering workshop" hidden>
+    <canvas id="gcv" aria-hidden="true"></canvas><div class="g-vig" aria-hidden="true"></div>
+    <div class="g-hots" id="gHots"></div>
+    <div class="g-tip" id="gTip" aria-hidden="true"></div>
+    <div class="g-head g-ui"><small>The garage</small><b>Engineering</b></div>
+    <button class="g-back g-ui" id="gBack" type="button"><span aria-hidden="true">←</span> Back to the bedroom <kbd>Esc</kbd></button>
+    <p class="bd-hint g-ui"><i aria-hidden="true"></i>Anything outlined opens something</p>
+    <button class="g-back g-step" id="gStep" type="button"><span aria-hidden="true">←</span> Step back <kbd>Esc</kbd></button>
+    <aside class="g-panel" id="gPanel" role="dialog" aria-label="Details" hidden><button class="bd-x" id="gX" type="button" aria-label="Step back">×</button><div id="gBody"></div></aside>
   </section>
   <div class="bd-flash" id="bdFlash" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1026,6 +1076,24 @@ const DATA = {
       {key: "pilot", title: "Future pilot", rarity: "Mythic", tag: "Secret", wear: "Olive PILOT tee · navy baggy jeans", shirt: "#4f5a3c", jeans: "#2c3448", print: "PILOT", accent: "#3ef0c0", secret: true,
         text: "You found every star in the house. This is the one I'm still working towards: my pilot's licence.", photos: []}
     ]
+  },
+  /* the garage, through the door in the bedroom: the engineering workshop. Placeholders until Kavin sends the real thing. */
+  garage: {
+    poster: {src: "", title: "Rocket plans", text: "Placeholder: the big sheet in the middle of my garage, where every rocket starts. Kavin's real poster goes here soon."},
+    stations: {
+      pi: {kicker: "Hardware", title: "Raspberry Pi lab", text: "Placeholder: small computers, sensors and a soldering iron. This is where the hardware side of my projects gets built.", projects: [
+        {title: "Sightline's eye-tracking rig", text: "A Raspberry Pi and an ordinary webcam that follow where someone is looking.", img: "", link: ""},
+        {title: "Placeholder Pi project", text: "Placeholder: what it does, and what I learned building it.", img: "", link: ""}]},
+      code: {kicker: "Software", title: "Coding projects", text: "Placeholder: the apps and tools I've written, and why.", projects: [
+        {title: "West-MEC Carpool", text: "Find another family going to the same West-MEC campus at the same time, and take turns driving.", img: "shot-carpool.jpg", link: "https://wmcarpool.vercel.app", linkText: "Open the site"},
+        {title: "Nuclear propulsion simulation tester", text: "Placeholder: what it simulates and how it works.", img: "", link: ""},
+        {title: "This website", text: "A marble floor you can splash, a room you can look around, and this garage. Built by hand, no templates.", img: "", link: ""}]},
+      games: {kicker: "Games", title: "Video games", text: "Placeholder: why I make games, and what I'm making next.", projects: [
+        {title: "Resolution", text: "An AI that finds the cheapest path to any outcome, and carries it out. A game I designed and built.", img: "shot-resolution.jpg", link: "https://claude.ai/artifact/Q24tgHYEfnnnKoQZjTe1uC", linkText: "Play it"}]},
+      sightline: {kicker: "Community impact", title: "Sightline", text: "An open-source eye-controlled communication board (AAC) for people who can't speak or type: look at a word, hold for a second, and it speaks.", projects: [
+        {title: "The device", text: "Built on a Raspberry Pi and an ordinary webcam, for a fraction of what eye-gaze devices cost.", img: "shot-sightline.jpg", link: "https://claude.ai/artifact/W26mHGVjPjy8ZgvEm1Pkf8", linkText: "See the project"},
+        {title: "Who it helps", text: "Placeholder: the people and families using it, and the impact so far.", img: "", link: ""}]}
+    }
   },
   /* the bedroom, to the left of the window. Everything here is a placeholder until Kavin sends the real thing. */
   bedroom: {
@@ -2021,7 +2089,7 @@ function drawCurtains(now){
 /* ---------- the head tilt ---------- */
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 /* walking up to the desk: focV eases 0 -> 1, the head levels and the eye moves in front of the monitor (FOC is that move, in room pixels) */
-let focV = 0, focFrom = 0, focGoal = 0, focAt = 0, focT = 1, FOC = null, focOn = false;
+let focV = 0, focFrom = 0, focGoal = 0, focAt = 0, focT = 1, FOC = null, focOn = false, focKind = "monitor";
 const camRX = deg => { const r = deg + pitchJ * (deg / TILT_UP); return r + (90 - r) * focV; };
 function setTilt(deg){
   tilt = deg;
@@ -2138,7 +2206,9 @@ stage.addEventListener("pointermove", e => { if (!roomOn) return; const r = stag
 downA.addEventListener("click", e => { e.stopPropagation(); lookDown(); });
 $("downsign").addEventListener("click", e => { e.stopPropagation(); lookDown(); });
 $("downsign").addEventListener("pointerdown", e => e.stopPropagation());
-addEventListener("keydown", e => { if (!roomOn) return; if (bedOn && focOn) { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); scrGo(scrI + d, true); } else if (e.key === "Escape") { e.preventDefault(); monBack(); } return; } if (bedOn) { if (e.key === "Escape") { e.preventDefault(); $("bdSheet").hidden ? closeBed() : bdClose(); } return; } if (e.key === "ArrowLeft" && !closetOn && !aspEl.classList.contains("in") && !e.target.closest("input,textarea")) { e.preventDefault(); openBed(true); return; } if (closetOn) { if (e.key === "Escape") { e.preventDefault(); closeCloset(); } return; } if (e.key === "ArrowRight" && !aspEl.classList.contains("in") && !e.target.closest("input,textarea")) { e.preventDefault(); openCloset(true); return; } if (e.key === "Escape" && aspEl.classList.contains("in")) { e.preventDefault(); stepBack(); return; } if (e.key === "Escape" || e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); lookDown(); } });
+addEventListener("keydown", e => { if (!roomOn) return;
+  if (G.on) { if (e.key === "Escape") { e.preventDefault(); G.sel ? gStepBack() : leaveGarage(); } else if (G.sel && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const i = GST.findIndex(s => s.k === G.sel); gOpen(GST[(i + (e.key === "ArrowRight" ? 1 : -1) + GST.length) % GST.length].k); } return; }
+  if (bedOn && focOn) { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); scrGo(scrI + d, true); } else if (e.key === "Escape") { e.preventDefault(); monBack(); } return; } if (bedOn) { if (e.key === "Escape") { e.preventDefault(); $("bdSheet").hidden ? closeBed() : bdClose(); } return; } if (e.key === "ArrowLeft" && !closetOn && !aspEl.classList.contains("in") && !e.target.closest("input,textarea")) { e.preventDefault(); openBed(true); return; } if (closetOn) { if (e.key === "Escape") { e.preventDefault(); closeCloset(); } return; } if (e.key === "ArrowRight" && !aspEl.classList.contains("in") && !e.target.closest("input,textarea")) { e.preventDefault(); openCloset(true); return; } if (e.key === "Escape" && aspEl.classList.contains("in")) { e.preventDefault(); stepBack(); return; } if (e.key === "Escape" || e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); lookDown(); } });
 addEventListener("wheel", e => { if (roomOn && !closetOn && !bedOn && e.deltaY > 20 && performance.now() - tiltAt > 1200) lookDown(); }, {passive: true});
 let tsy = null, tsx = 0, tlx = 0; stage.addEventListener("touchstart", e => { if (roomOn) { tsy = e.touches[0].clientY; tsx = e.touches[0].clientX; tlx = lookX; } }, {passive: true});
 /* on a phone, drag sideways to look along the wall */
@@ -2757,6 +2827,14 @@ const BP = (() => {
     for (const [b, c] of [[h * .5, nt ? "rgba(120,230,255,.9)" : "rgba(120,230,255,.45)"], [h * .2, "rgba(170,240,255,.95)"], [0, "#f2fdff"]]) { o.shadowBlur = b; o.shadowColor = c; o.fillStyle = c; o.fillText(word, w / 2, h * .52); }
     o.shadowBlur = 0; };
   P.shelf = (o, w, h) => { o.fillStyle = lin(o, 0, 0, 0, h, [[0, "#f1ece4"], [1, "#cfc8bd"]]); o.fillRect(0, 0, w, h); o.fillStyle = "rgba(0,0,0,.2)"; o.fillRect(0, h - 1, w, 1); };
+  /* the door to the garage: a white two-panel door with a black lever and a small plaque */
+  P.door = (o, w, h) => { o.fillStyle = lin(o, 0, 0, w, 0, [[0, "#ece9e2"], [.5, "#f6f4ef"], [1, "#e4e0d8"]]); o.fillRect(0, 0, w, h);
+    for (const [y0, y1] of [[.06, .44], [.5, .95]]) { const x = w * .14, ww = w * .72, y = h * y0, hh = h * (y1 - y0); o.fillStyle = "rgba(0,0,0,.07)"; o.fillRect(x, y, ww, hh); o.fillStyle = "#f3f1ec"; o.fillRect(x + w * .03, y + w * .03, ww - w * .06, hh - w * .06);
+      o.fillStyle = "rgba(255,255,255,.8)"; o.fillRect(x, y + hh - 2, ww, 2); o.fillRect(x + ww - 2, y, 2, hh); o.fillStyle = "rgba(0,0,0,.12)"; o.fillRect(x, y, ww, 1.5); o.fillRect(x, y, 1.5, hh); }
+    o.fillStyle = "#1c1d20"; o.beginPath(); o.arc(w * .87, h * .5, w * .035, 0, 7); o.fill(); o.fillRect(w * .76, h * .495, w * .11, h * .012);
+    o.fillStyle = "#23262c"; rr(o, w * .24, h * .2, w * .52, h * .08, 4); o.fill(); o.fillStyle = "#ffd36e"; o.font = `900 ${Math.round(h * .03)}px Manrope,sans-serif`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("GARAGE", w / 2, h * .225);
+    o.fillStyle = "rgba(255,255,255,.75)"; o.font = `700 ${Math.round(h * .018)}px Manrope,sans-serif`; o.fillText("ENGINEERING", w / 2, h * .258);
+    o.fillStyle = "rgba(0,0,0,.18)"; o.fillRect(0, 0, 1.5, h); o.fillRect(w - 1.5, 0, 1.5, h); };
   P.guitar = (o, w, h) => { const c = w / 2; o.fillStyle = "#333"; o.fillRect(c - 1, 0, 2, h * .04);
     o.fillStyle = "#2a1a10"; rr(o, c - w * .12, h * .02, w * .24, h * .1, 4); o.fill(); o.fillStyle = "#ccc"; for (let k = 0; k < 3; k++) { o.fillRect(c - w * .18, h * (.04 + k * .025), w * .06, h * .01); o.fillRect(c + w * .12, h * (.04 + k * .025), w * .06, h * .01); }
     o.fillStyle = "#3a2515"; o.fillRect(c - w * .06, h * .11, w * .12, h * .42); o.fillStyle = "rgba(255,255,255,.5)"; for (let k = 0; k < 14; k++) o.fillRect(c - w * .06, h * (.13 + k * .028), w * .12, 1);
@@ -2825,6 +2903,7 @@ const BSCENE = [
   {p: "drawer", t: "front", a: [-.39, 0], d: .67, z: [.49, .7], hot: "drawer", tip: "Résumé drawer", k: 0},
   {p: "drawer", t: "front", a: [-.39, 0], d: .67, z: [.26, .47], k: 1},
   {p: "drawer", t: "front", a: [-.39, 0], d: .67, z: [.02, .24], k: 2},
+  {p: "door", t: "front", a: [-2.98, -2.44], d: .012, z: [0, 2.03], hot: "garage", tip: "Into the garage"},
   {p: "skate", t: "front", a: [-1.96, -1.76], d: .07, z: [0, .8]},
   {p: "beanbag", t: "front", a: [-2.4, -1.72], d: .55, z: [0, .5]},
   {p: "chair", t: "front", a: [-1.68, -1.08], d: .98, z: [0, 1.12]},
@@ -2898,7 +2977,7 @@ function paintPlane(s, t){ const nt = night, W = s.cv.width, H = s.cv.height, o 
   if (nt && !["neon", "monitor", "phone"].includes(s.p)) { o.globalCompositeOperation = "source-atop"; o.fillStyle = s.p === "crystal" ? "rgba(24,30,58,.35)" : "rgba(24,30,58,.5)"; o.fillRect(0, 0, s.w, s.h); o.globalCompositeOperation = "source-over"; } }
 /* the crystal awards catch the light: a glint slides across each, about 24 times a second, only while the bedroom is in view */
 let glintAt = 0;
-(function glint(now){ requestAnimationFrame(glint); if (!bedBuilt || !bedOn || turnV < .6 || document.hidden || reduce || now - glintAt < 42) return; glintAt = now;
+(function glint(now){ requestAnimationFrame(glint); if (!bedBuilt || !bedOn || turnV < .6 || document.hidden || reduce || now - glintAt < 42 || (typeof G === "object" && G.on)) return; glintAt = now;
   for (const s of BED) if (s.glint && s.cv.width) paintPlane(s, now); })(0);
 function paintBedWall(){
   const {P, K, Hw, L, M} = bedGeo, nt = night, res = Math.min(1.4, (devicePixelRatio || 1) * 1.05), W = L * 2 / K, H = Hw / K;
@@ -2913,6 +2992,10 @@ function paintBedWall(){
     gr = o.createLinearGradient(x1, 0, x1 - w * 1.6, 0); gr.addColorStop(0, `rgba(${pc},${nt ? .12 : .2})`); gr.addColorStop(1, `rgba(${pc},0)`); o.fillStyle = gr;
     o.beginPath(); o.moveTo(x1, y0); o.lineTo(x1 - w, y0 + P * .09); o.lineTo(x1 - w, y0 + h + P * .12); o.lineTo(x1, y0 + h); o.closePath(); o.fill(); }
   o.restore();
+  /* the doorway to the garage: dark beyond, a white casing around it */
+  { const x0 = X(-2.98), x1 = X(-2.44), y0 = Y(2.03); o.fillStyle = "#f2f0eb"; o.fillRect(X(-3.06), Y(2.11), X(-2.36) - X(-3.06), HH - Y(2.11));
+    gr = o.createLinearGradient(0, y0, 0, HH); gr.addColorStop(0, "#3c3f44"); gr.addColorStop(.7, "#5d6166"); gr.addColorStop(1, "#8b8e91"); o.fillStyle = gr; o.fillRect(x0, y0, x1 - x0, HH - y0);
+    gr = o.createLinearGradient(x1, 0, x0, 0); gr.addColorStop(0, "rgba(255,250,235,.25)"); gr.addColorStop(1, "rgba(255,250,235,0)"); o.fillStyle = gr; o.fillRect(x0, y0, x1 - x0, HH - y0); }
   /* baseboard */
   gr = o.createLinearGradient(0, Y(.09), 0, HH); gr.addColorStop(0, "#f1ece3"); gr.addColorStop(1, "#d8d1c6"); o.fillStyle = gr; o.fillRect(0, Y(.09), LW, .09 * M); o.fillStyle = "rgba(0,0,0,.08)"; o.fillRect(0, Y(.09) - 2, LW, 2);
   /* soft shadows thrown to the left of everything near the wall */
@@ -2975,14 +3058,15 @@ const SCR = () => BD.screen || [];
 function focusGeo(){ const {P, SW} = RG, {M} = bedGeo, sw = .578 * M, sh = .329 * M, D = P * Math.max(sw / ((SW <= 760 ? .92 : .86) * SW), sh / ((SW <= 760 ? .42 : .74) * P));
   const E = [bX(.2) + D, bY(-.82), bZ(.995)]; return {tx: SW / 2 - E[0], ty: P / 2 - E[1], tz: P - E[2], w: sw * P / D, h: sh * P / D}; }
 function scrSize(){ const el = $("bdScr"); el.style.setProperty("--sw", FOC.w.toFixed(1) + "px"); el.style.setProperty("--sh", FOC.h.toFixed(1) + "px"); }
-function monFocus(){ if (focOn || !bedOn || !RG || !bedGeo) return; FOC = focusGeo(); scrSize(); focOn = true; bdTip(null);
+function monFocus(){ if (focOn || !bedOn || !RG || !bedGeo) return; FOC = focusGeo(); scrSize(); focOn = true; focKind = "monitor"; bdTip(null);
   bedEl.classList.add("focus"); stage.classList.add("focusing"); focFrom = focV; focGoal = 1; focAt = performance.now(); focT = reduce ? 1 : 1500; sfx("splash", .06); }
 function monBack(){ if (!focOn) return; focOn = false; scrHide(); focFrom = focV; focGoal = 0; focAt = performance.now() + (reduce ? 0 : 160); focT = reduce ? 1 : 1300; }
-function monReset(){ focOn = false; focV = focFrom = focGoal = 0; FOC = null; scrHide(true); bedEl.classList.remove("focus"); stage.classList.remove("focusing"); }
+function monReset(){ if (G.on) { G.on = false; garEl.classList.remove("on"); garEl.hidden = true; stage.classList.remove("ingarage"); } focOn = false; focV = focFrom = focGoal = 0; FOC = null; scrHide(true); bedEl.classList.remove("focus"); stage.classList.remove("focusing"); }
 function focStep(now){ if (focFrom === focGoal && focV === focGoal) return; const p = Math.max(0, Math.min(1, (now - focAt) / focT)); focV = focFrom + (focGoal - focFrom) * ease(p);
+  if (focGoal && focOn && focKind === "door" && focV > .55 && !G.on) garageShow();
   if (p < 1) return; focV = focFrom = focGoal;
-  if (focGoal) { if (focOn) scrShow(); }
-  else { FOC = null; bedEl.classList.remove("focus"); stage.classList.remove("focusing"); const m = bplanes.querySelector('[data-k="monitor"]'); if (m && bedOn) m.focus({preventScroll: true}); } }
+  if (focGoal) { if (focOn && focKind === "monitor") scrShow(); }
+  else { FOC = null; bedEl.classList.remove("focus"); stage.classList.remove("focusing"); const m = focKind === "door" ? $("bdGar") : bplanes.querySelector('[data-k="monitor"]'); if (m && bedOn) m.focus({preventScroll: true}); } }
 function scrBuild(){ if (scrMade) return; scrMade = true; const S = SCR();
   $("scrTrack").innerHTML = S.map((x, i) => `<figure class="sl" data-i="${i}" aria-label="${i + 1} of ${S.length}: ${bdEsc(x.title)}">${x.img ? `<img src="${bdEsc(x.img)}" alt="${bdEsc(x.title)}, a screenshot"${i ? ' loading="lazy"' : ""} decoding="async">` : `<div class="sl-ph"><svg viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M40 30h70l20 12v36l-20 12H40z"/><path d="M130 46l40-16v60l-40-16"/><circle cx="75" cy="60" r="16"/><path d="M75 44v32M59 60h32M20 60h20M170 60h14" stroke-dasharray="3 4"/></g></svg><span>Screenshot coming soon</span></div>`}</figure>`).join("");
   $("scrDots").innerHTML = S.map((x, i) => `<button type="button" data-i="${i}" aria-label="${bdEsc(x.title)}"></button>`).join("");
@@ -3000,6 +3084,320 @@ function scrGo(i, kb){ const S = SCR(), n = S.length; if (!n) return; i = (i + n
   scrI = i; if (kb) $("scrDots").children[i].focus({preventScroll: true}); }
 function scrShow(){ scrBuild(); const el = $("bdScr"); el.hidden = false; scrGo(scrI); requestAnimationFrame(() => el.classList.add("on")); setTimeout(() => focOn && $("scrBack").focus({preventScroll: true}), 60); }
 function scrHide(now){ const el = $("bdScr"); el.classList.remove("on"); if (now || reduce) el.hidden = true; else setTimeout(() => { if (!focOn) el.hidden = true; }, 360); }
+/* ================= THE GARAGE: the engineering workshop, through the door in the bedroom =================
+   A small hand-written 3D renderer on one canvas: the room shell is drawn from baked textures in perspective-correct
+   strips (floor and ceiling by rows, side walls by columns), and the furniture is simple projected boxes.
+   The camera only moves, it never turns, so every face that looks at you is an exact rectangle. */
+const GD = DATA.garage, garEl = $("garage"), gcv = $("gcv"), gHots = $("gHots");
+const GX0 = -3.6, GX1 = 3.6, GHT = 3, GZ0 = -3, GZ1 = 8;
+const G = {on: false, built: false, W: 0, H: 0, F: 0, dpr: 1, cam: [0, 1.55, -1.2], from: null, to: null, at: 0, dur: 1, look: [0, 0], lookT: [0, 0], sel: null, raf: 0, dirty: true, tex: null, img: {}, used: new Set(store.get("pf-gar", [])), drag: null};
+/* each station: its box in the room (metres), the size to frame when you walk up to it, and which side its card opens on */
+const GST = [
+  {k: "pi", bb: [-3.6, -2.8, 0, 2.4, 4.5, 6.7], w: 2.6, side: "r"},
+  {k: "code", bb: [-3.35, -1.72, 0, 1.36, 6.7, 8], w: 1.9, side: "r"},
+  {k: "poster", bb: [-1.3, 1.3, .85, 2.55, 7.96, 8], w: 2.9, side: "c"},
+  {k: "games", bb: [1.7, 3.2, 0, 1.84, 6.3, 8], w: 1.9, side: "l"},
+  {k: "sightline", bb: [2.1, 3.5, 0, 1.96, 4.4, 5.2], w: 1.7, side: "l"}
+];
+const gTitle = k => k === "poster" ? (GD.poster.title || "Rocket plans") : GD.stations[k].title;
+/* ---------- textures, painted once ---------- */
+function gNoise(){ const c = document.createElement("canvas"); c.width = c.height = 128; const o = c.getContext("2d"), d = o.createImageData(128, 128), r = rnd(77);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 110 + r() * 40; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } o.putImageData(d, 0, 0); return c; }
+function gCan(w, h){ const c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); return [c, c.getContext("2d")]; }
+const gLin = (o, x0, y0, x1, y1, st) => { const g = o.createLinearGradient(x0, y0, x1, y1); st.forEach(([t, c]) => g.addColorStop(t, c)); return g; };
+function gGrain(o, w, h, a, nz){ o.save(); o.globalAlpha = a; o.globalCompositeOperation = "overlay"; o.fillStyle = o.createPattern(nz, "repeat"); o.fillRect(0, 0, w, h); o.restore(); }
+/* painted concrete block: running bond, a little tone in every block, light from the ceiling, dark in the corners */
+function gBlocks(o, w, h, s, seed, nz){
+  o.fillStyle = "#d3cfc7"; o.fillRect(0, 0, w, h); const r = rnd(seed), bw = .4 * s, bh = .2 * s, m = Math.max(1, s * .006);
+  for (let row = 0, y = h; y > -bh; row++, y -= bh) { const off = row % 2 ? bw / 2 : 0;
+    for (let x = -off; x < w; x += bw) { const t = (r() - .5) * 6; o.fillStyle = `rgb(${226 + t},${223 + t},${216 + t})`; o.fillRect(x + m, y - bh + m, bw - m * 2, bh - m * 2);
+      o.fillStyle = "rgba(255,255,255,.12)"; o.fillRect(x + m, y - bh + m, bw - m * 2, m); } }
+  gGrain(o, w, h, .35, nz);
+  o.fillStyle = gLin(o, 0, 0, 0, h, [[0, "rgba(40,36,30,.16)"], [.18, "rgba(255,250,240,.06)"], [.55, "rgba(0,0,0,0)"], [.92, "rgba(30,26,20,.12)"], [1, "rgba(30,26,20,.38)"]]); o.fillRect(0, 0, w, h);
+  /* the concrete curb along the floor */
+  o.fillStyle = "#a9a59d"; o.fillRect(0, h - .1 * s, w, .1 * s); gGrain(o, w, h, .2, nz); o.fillStyle = "rgba(0,0,0,.22)"; o.fillRect(0, h - .1 * s, w, m * 1.5);
+}
+const gCorner = (o, w, h, s, left, right) => { for (const [on, x0, x1] of [[left, 0, .7 * s], [right, w, w - .7 * s]]) { if (!on) continue; o.fillStyle = gLin(o, x0, 0, x1, 0, [[0, "rgba(30,26,20,.3)"], [1, "rgba(30,26,20,0)"]]); o.fillRect(Math.min(x0, x1), 0, .7 * s, h); } };
+function gSign(o, x, y, size, text, col = "#2b2d31"){ o.save(); o.font = `900 ${size}px Manrope,sans-serif`; o.textAlign = "center"; o.textBaseline = "middle"; if (o.letterSpacing !== undefined) o.letterSpacing = size * .18 + "px"; o.fillStyle = col; o.globalAlpha = .86; o.fillText(text, x, y); o.restore(); }
+function gTextures(){
+  const nz = gNoise(), T = {nz};
+  /* back wall, 7.2 x 3 m */
+  let s = 170, [c, o] = gCan(7.2 * s, 3 * s); gBlocks(o, c.width, c.height, s, 3, nz); gCorner(o, c.width, c.height, s, true, true);
+  const bx = x => (x - GX0) * s, by = y => (3 - y) * s;
+  gSign(o, bx(-2.53), by(2.12), s * .13, "</> CODE"); gSign(o, bx(2.45), by(2.2), s * .13, "GAMES");
+  gSign(o, bx(0), by(2.78), s * .085, "ENGINEERING · KAVIN'S GARAGE", "#3d4046");
+  T.back = {c, s};
+  /* left wall, 10 m deep: pegboard with tools over the Raspberry Pi bench */
+  s = 120; [c, o] = gCan((GZ1 - GZ0) * s, 3 * s); gBlocks(o, c.width, c.height, s, 5, nz); gCorner(o, c.width, c.height, s, false, true);
+  const lu = z => (z - GZ0) * s, lv = y => (3 - y) * s;
+  { const x0 = lu(4.55), x1 = lu(6.65), y0 = lv(2.22), y1 = lv(1.08), w = x1 - x0, h = y1 - y0;
+    o.fillStyle = "rgba(30,20,10,.35)"; o.fillRect(x0 + s * .02, y0 + s * .03, w, h);
+    o.fillStyle = gLin(o, 0, y0, 0, y1, [[0, "#c49a68"], [1, "#a97f50"]]); o.fillRect(x0, y0, w, h); gGrain(o, w + x0, h + y0, .25, nz);
+    o.fillStyle = "rgba(60,38,18,.55)"; const st = s * .0254 * 1.5; for (let y = y0 + st; y < y1 - st / 2; y += st) for (let x = x0 + st; x < x1 - st / 2; x += st) o.fillRect(x, y, Math.max(1, s * .006), Math.max(1, s * .006));
+    o.strokeStyle = "#7d5a35"; o.lineWidth = s * .015; o.strokeRect(x0, y0, w, h);
+    const tool = (fn) => { o.save(); o.shadowColor = "rgba(30,18,8,.45)"; o.shadowBlur = s * .02; o.shadowOffsetX = s * .012; o.shadowOffsetY = s * .02; fn(); o.restore(); };
+    const sd = (x, col, len) => tool(() => { o.fillStyle = col; o.beginPath(); o.roundRect(x, y0 + h * .12, s * .035, s * .11, s * .01); o.fill(); o.fillStyle = "#c8ccd0"; o.fillRect(x + s * .012, y0 + h * .12 + s * .11, s * .011, s * len); });
+    [["#d8392b", .14], ["#f0b323", .12], ["#2f6fd6", .16], ["#d8392b", .1], ["#1f1f1f", .13]].forEach(([col, l], i) => sd(x0 + w * .05 + i * s * .07, col, l));
+    tool(() => { o.fillStyle = "#b9bec4"; const wx = x0 + w * .38; for (let i = 0; i < 4; i++) { const ww = s * (.02 + i * .005), L = s * (.16 + i * .035), xx = wx + i * s * .06; o.fillRect(xx - ww / 2, y0 + h * .14, ww, L); o.beginPath(); o.arc(xx, y0 + h * .14, ww * 1.4, 0, 7); o.fill(); } });
+    tool(() => { const px = x0 + w * .64, py = y0 + h * .14; o.strokeStyle = "#d8392b"; o.lineWidth = s * .025; o.lineCap = "round"; o.beginPath(); o.moveTo(px, py + s * .25); o.lineTo(px + s * .03, py + s * .08); o.moveTo(px + s * .08, py + s * .25); o.lineTo(px + s * .05, py + s * .08); o.stroke(); o.fillStyle = "#9aa0a6"; o.beginPath(); o.moveTo(px + s * .02, py + s * .09); o.lineTo(px + s * .04, py - s * .02); o.lineTo(px + s * .06, py + s * .09); o.fill(); });
+    tool(() => { const hx = x0 + w * .78, hy = y0 + h * .12; o.fillStyle = "#6b4a2b"; o.fillRect(hx, hy + s * .04, s * .025, s * .26); o.fillStyle = "#2c2f33"; o.fillRect(hx - s * .05, hy, s * .13, s * .05); });
+    tool(() => { const cx = x0 + w * .9, cy = y0 + h * .3; o.strokeStyle = "#e0682a"; o.lineWidth = s * .012; for (let i = 0; i < 6; i++) { o.beginPath(); o.ellipse(cx, cy, s * (.06 + i * .006), s * (.075 + i * .006), 0, 0, 7); o.stroke(); } });
+    tool(() => { for (let i = 0; i < 3; i++) { const sx = x0 + w * (.1 + i * .12), sy = y0 + h * .68; o.fillStyle = ["#9aa3ab", "#c9a24a", "#2f6fd6"][i]; o.beginPath(); o.arc(sx, sy, s * .045, 0, 7); o.fill(); o.fillStyle = "#3b3e43"; o.beginPath(); o.arc(sx, sy, s * .015, 0, 7); o.fill(); } });
+    gSign(o, (x0 + x1) / 2, lv(2.42), s * .11, "RASPBERRY PI LAB"); }
+  T.left = {c, s};
+  /* right wall: the sectional garage door, daylight in its windows */
+  s = 120; [c, o] = gCan((GZ1 - GZ0) * s, 3 * s); gBlocks(o, c.width, c.height, s, 9, nz); gCorner(o, c.width, c.height, s, true, false);
+  const ru = z => (GZ1 - z) * s;
+  { const x0 = ru(6.1), x1 = ru(2.1), y0 = lv(2.35), y1 = lv(0), w = x1 - x0, h = y1 - y0, sec = h / 4;
+    o.fillStyle = "#8d9196"; o.fillRect(x0 - s * .08, y0 - s * .1, w + s * .16, h + s * .1);
+    for (let i = 0; i < 4; i++) { const sy = y0 + i * sec; o.fillStyle = gLin(o, 0, sy, 0, sy + sec, [[0, "#fbfbfa"], [.5, "#eceeee"], [1, "#d3d6d8"]]); o.fillRect(x0, sy, w, sec - s * .01);
+      o.fillStyle = "rgba(0,0,0,.25)"; o.fillRect(x0, sy + sec - s * .012, w, s * .012);
+      for (let k = 0; k < 5; k++) { const px = x0 + w * (.03 + k * .194), pw = w * .17, py = sy + sec * .16, ph = sec * .64;
+        if (i === 0) { o.fillStyle = gLin(o, 0, py, 0, py + ph, [[0, "#f6fbff"], [.6, "#d4e6f5"], [1, "#b9d1e6"]]); o.fillRect(px, py, pw, ph); o.strokeStyle = "rgba(0,0,0,.25)"; o.lineWidth = s * .01; o.strokeRect(px, py, pw, ph);
+          o.fillStyle = "rgba(255,255,255,.7)"; o.fillRect(px + pw * .1, py + ph * .15, pw * .08, ph * .7); }
+        else { o.fillStyle = "rgba(0,0,0,.07)"; o.fillRect(px, py + ph - s * .006, pw, s * .006); o.fillStyle = "rgba(255,255,255,.8)"; o.fillRect(px, py, pw, s * .006); } } }
+    o.fillStyle = "#2c2f33"; o.fillRect(x0 + w * .46, y1 - sec * .42, w * .08, s * .025);
+    /* daylight leaking under the door */
+    o.fillStyle = "rgba(255,248,225,.75)"; o.fillRect(x0, y1 - s * .008, w, s * .008); }
+  T.right = {c, s};
+  /* floor: grey epoxy with flakes, the tubes reflected in its gloss, joints, dark along the walls */
+  s = 80; [c, o] = gCan(7.2 * s, (GZ1 - GZ0) * s); o.fillStyle = "#909396"; o.fillRect(0, 0, c.width, c.height);
+  { const r = rnd(21), cols = ["#7a7d81", "#a9acaf", "#c4c6c8", "#686b6f", "#94979b"]; for (let i = 0; i < c.width * c.height / 7; i++) { o.fillStyle = cols[i % 5]; o.globalAlpha = .4; o.fillRect(r() * c.width, r() * c.height, .8 + r() * .8, .8 + r() * .8); } o.globalAlpha = 1;
+    gGrain(o, c.width, c.height, .25, nz);
+    const fu = x => (x - GX0) * s, fv = z => (GZ1 - z) * s;   /* v runs from the back wall (row 0) to the front */
+    o.save(); o.filter = `blur(${s * .5}px)`; o.fillStyle = "rgba(255,255,255,.2)"; for (const x of [-1.5, 1.5]) o.fillRect(fu(x - .7), fv(7.2), s * 1.4, s * 5.4); o.restore();
+    o.save(); o.filter = `blur(${s * .06}px)`; o.fillStyle = "rgba(255,255,255,.45)"; for (const x of [-1.5, 1.5]) for (const [z0, z1] of [[5.2, 6.8], [2.9, 4.5]]) o.fillRect(fu(x - .05), fv(z1), s * .1, s * (z1 - z0)); o.restore();
+    o.fillStyle = "rgba(40,40,42,.5)"; o.fillRect(0, fv(3), c.width, 2); o.fillRect(0, fv(-.5), c.width, 2); o.fillRect(fu(0), 0, 2, c.height);
+    o.fillStyle = gLin(o, 0, 0, s * .6, 0, [[0, "rgba(20,20,22,.45)"], [1, "rgba(20,20,22,0)"]]); o.fillRect(0, 0, s * .6, c.height);
+    o.fillStyle = gLin(o, c.width, 0, c.width - s * .6, 0, [[0, "rgba(20,20,22,.45)"], [1, "rgba(20,20,22,0)"]]); o.fillRect(c.width - s * .6, 0, s * .6, c.height);
+    o.fillStyle = gLin(o, 0, 0, 0, s * .6, [[0, "rgba(20,20,22,.45)"], [1, "rgba(20,20,22,0)"]]); o.fillRect(0, 0, c.width, s * .6);
+    /* a strip of yellow safety tape in front of the garage door */
+    o.fillStyle = "#e9b625"; o.fillRect(fu(3.0), fv(6.1), s * .06, s * 4); }
+  T.floor = {c, s};
+  s = 40; [c, o] = gCan(7.2 * s, (GZ1 - GZ0) * s); o.fillStyle = "#e9e7e2"; o.fillRect(0, 0, c.width, c.height); gGrain(o, c.width, c.height, .15, nz);
+  o.fillStyle = gLin(o, 0, 0, c.width, 0, [[0, "rgba(40,36,30,.3)"], [.15, "rgba(0,0,0,0)"], [.85, "rgba(0,0,0,0)"], [1, "rgba(40,36,30,.3)"]]); o.fillRect(0, 0, c.width, c.height);
+  T.ceil = {c, s};
+  T.poster = gPoster(); T.code = gCode(); return T;
+}
+/* the rocket plans: a big sheet of paper, pencil and blue ink. Replaced by Kavin's real poster when DATA.garage.poster.src is set */
+function gPoster(){
+  const [c, o] = gCan(1560, 1020), W = 1560, H = 1020;
+  o.fillStyle = gLin(o, 0, 0, W, H, [[0, "#f6f2e8"], [1, "#ebe5d6"]]); o.fillRect(0, 0, W, H);
+  o.strokeStyle = "rgba(70,110,170,.12)"; o.lineWidth = 1; for (let x = 0; x < W; x += 30) { o.beginPath(); o.moveTo(x, 0); o.lineTo(x, H); o.stroke(); } for (let y = 0; y < H; y += 30) { o.beginPath(); o.moveTo(0, y); o.lineTo(W, y); o.stroke(); }
+  const pen = (col, wd) => { o.strokeStyle = col; o.lineWidth = wd; o.lineCap = "round"; o.lineJoin = "round"; };
+  const wob = (pts, close) => { o.beginPath(); pts.forEach(([x, y], i) => i ? o.lineTo(x + Math.sin(i * 7.1) * .8, y + Math.cos(i * 5.3) * .8) : o.moveTo(x, y)); if (close) o.closePath(); o.stroke(); };
+  /* the rocket, lying across the sheet */
+  const cy = 470, L = 1040, x0 = 230, R = 92;
+  pen("#1f3f7a", 3.2); wob([[x0, cy - R], [x0 + L * .78, cy - R], [x0 + L * .92, cy - R * .55], [x0 + L, cy], [x0 + L * .92, cy + R * .55], [x0 + L * .78, cy + R], [x0, cy + R]], true);
+  pen("#1f3f7a", 2); for (const t of [.3, .55, .78]) wob([[x0 + L * t, cy - R], [x0 + L * t, cy + R]]);
+  /* fins and nozzle */
+  pen("#1f3f7a", 3); wob([[x0 + 120, cy - R], [x0 - 10, cy - R - 120], [x0 - 10, cy - R - 20], [x0, cy - R]]); wob([[x0 + 120, cy + R], [x0 - 10, cy + R + 120], [x0 - 10, cy + R + 20], [x0, cy + R]]);
+  wob([[x0, cy - R * .6], [x0 - 70, cy - R * .85], [x0 - 70, cy + R * .85], [x0, cy + R * .6]]);
+  /* tanks inside, dashed */
+  o.setLineDash([10, 8]); pen("rgba(31,63,122,.7)", 2); o.strokeRect(x0 + 40, cy - R * .7, L * .26 - 50, R * 1.4); o.strokeRect(x0 + L * .3 + 20, cy - R * .7, L * .25 - 40, R * 1.4); o.setLineDash([]);
+  /* dimension lines and notes */
+  pen("#555", 1.6); wob([[x0, cy + R + 170], [x0 + L, cy + R + 170]]); for (const x of [x0, x0 + L]) wob([[x, cy + R + 155], [x, cy + R + 185]]);
+  o.fillStyle = "#3a3a3a"; o.font = "italic 30px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive"; o.textAlign = "center"; o.fillText("total length ≈ 1.3 m", x0 + L / 2, cy + R + 160);
+  o.textAlign = "left"; o.fillStyle = "#1f3f7a"; o.font = "italic 28px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";
+  [["STAGE 1 · motor", x0 + 150, cy - R - 40], ["fuel / oxidiser", x0 + L * .3 + 30, cy - R - 40], ["avionics bay", x0 + L * .56, cy - R - 40], ["payload + chute", x0 + L * .8, cy - R - 80], ["fins ×4", x0 - 110, cy + R + 150]].forEach(([t, x, y]) => o.fillText(t, x, y));
+  pen("#c0392b", 2.4); o.beginPath(); o.arc(x0 + L * .66, cy, 26, 0, 7); o.stroke(); o.fillStyle = "#c0392b"; o.fillText("CG", x0 + L * .66 - 20, cy + 62);
+  o.fillStyle = "#1f3f7a"; o.font = "900 54px Manrope,sans-serif"; o.fillText("ROCKET PLANS", 70, 110); o.font = "600 24px Manrope,sans-serif"; o.fillStyle = "#5a5a5a"; o.fillText("rev. A · draft · the real poster is coming soon", 72, 148);
+  /* a title block in the corner, like a real drawing */
+  o.strokeStyle = "#333"; o.lineWidth = 2; o.strokeRect(W - 420, H - 170, 360, 120); o.beginPath(); o.moveTo(W - 420, H - 120); o.lineTo(W - 60, H - 120); o.moveTo(W - 220, H - 120); o.lineTo(W - 220, H - 50); o.stroke();
+  o.fillStyle = "#333"; o.font = "700 22px Manrope,sans-serif"; o.fillText("DRAWN BY: KAVIN", W - 405, H - 138); o.font = "600 18px Manrope,sans-serif"; o.fillText("SCALE 1:4", W - 405, H - 78); o.fillText("SHEET 1 OF 3", W - 205, H - 78);
+  /* pencil smudge and a coffee ring */
+  o.strokeStyle = "rgba(120,80,40,.18)"; o.lineWidth = 7; o.beginPath(); o.arc(W - 170, 330, 58, .3, 5.9); o.stroke();
+  o.fillStyle = "rgba(0,0,0,.035)"; o.beginPath(); o.ellipse(W * .55, H * .82, 260, 50, -.1, 0, 7); o.fill();
+  return c;
+}
+function gCode(){ const [c, o] = gCan(640, 360); o.fillStyle = "#14161c"; o.fillRect(0, 0, 640, 360); o.fillStyle = "#1c1f27"; o.fillRect(0, 0, 130, 360); o.fillStyle = "#262a34"; o.fillRect(0, 0, 640, 24);
+  const r = rnd(4), cols = ["#c792ea", "#82aaff", "#c3e88d", "#f78c6c", "#89ddff", "#d6deeb"]; for (let i = 0; i < 18; i++) { let x = 150 + (i % 5 > 2 ? 28 : i % 5 > 0 ? 14 : 0); for (let k = 0; k < 4; k++) { const w = 20 + r() * 70; o.fillStyle = cols[(i + k * 3) % 6]; o.globalAlpha = .85; o.fillRect(x, 36 + i * 17, w, 8); x += w + 8; if (x > 600) break; } }
+  o.globalAlpha = 1; for (let i = 0; i < 12; i++) { o.fillStyle = "#3a3f4b"; o.fillRect(14, 36 + i * 22, 60 + (i * 37 % 50), 8); } return c; }
+/* ---------- projection and drawing helpers ---------- */
+const gP = (x, y, z) => { const Z = z - G.cam[2]; return [G.W / 2 + G.F * (x - G.cam[0]) / Z, G.H / 2 - G.F * (y - G.cam[1]) / Z, Z]; };
+function gPoly(o, pts, fill){ o.beginPath(); pts.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.closePath(); o.fillStyle = fill; o.fill(); }
+/* a box: top, bottom and the side faces you can see, then its front as an exact rectangle (paint gets that rectangle) */
+function gBox(o, b, c){ const [x0, x1, y0, y1, z0, z1] = b, [cx, cy, cz] = G.cam; if (z1 - cz < .08) return null;
+  const zf = Math.max(z0, cz + .08), P = gP;
+  if (cy > y1 && c.top) gPoly(o, [P(x0, y1, zf), P(x1, y1, zf), P(x1, y1, z1), P(x0, y1, z1)], c.top);
+  if (cy < y0 && c.bot) gPoly(o, [P(x0, y0, zf), P(x1, y0, zf), P(x1, y0, z1), P(x0, y0, z1)], c.bot);
+  if (cx < x0 && c.side) gPoly(o, [P(x0, y0, zf), P(x0, y1, zf), P(x0, y1, z1), P(x0, y0, z1)], c.side);
+  if (cx > x1 && (c.side2 || c.side)) gPoly(o, [P(x1, y0, zf), P(x1, y1, zf), P(x1, y1, z1), P(x1, y0, z1)], c.side2 || c.side);
+  if (z0 < cz + .08) return null;
+  const a = P(x0, y1, z0), d = P(x1, y0, z0), r = [a[0], a[1], d[0] - a[0], d[1] - a[1]];
+  if (c.front) { o.fillStyle = c.front; o.fillRect(...r); } if (c.paint) c.paint(o, ...r); return r; }
+/* a quad on the plane x = const (the face of something along a side wall) */
+const gQx = (o, x, y0, y1, z0, z1, fill) => { const cz = G.cam[2] + .08; if (z1 < cz) return; z0 = Math.max(z0, cz); gPoly(o, [gP(x, y0, z0), gP(x, y1, z0), gP(x, y1, z1), gP(x, y0, z1)], fill); };
+/* a soft shadow on the floor under something */
+function gShadow(o, x0, x1, z0, z1, a = .35){ for (let i = 6; i >= 1; i--) { const e = i * .04; const zz0 = Math.max(z0 - e, G.cam[2] + .1); if (z1 + e < zz0) continue; gPoly(o, [gP(x0 - e, 0, zz0), gP(x1 + e, 0, zz0), gP(x1 + e, 0, z1 + e), gP(x0 - e, 0, z1 + e)], `rgba(15,15,18,${a / 6})`); } }
+const gEll = (o, x, y, z, r, fill) => { const p = gP(x, y, z); if (p[2] < .9) return; const rx = G.F * r / p[2], ry = Math.max(1, G.F * Math.abs(y - G.cam[1]) * r / (p[2] * p[2])); o.fillStyle = fill; o.beginPath(); o.ellipse(p[0], p[1], rx, ry, 0, 0, 7); o.fill(); };
+const gLine = (o, a, b, col, w) => { const p = gP(...a), q = gP(...b); if (p[2] < .9 || q[2] < .9) return; o.strokeStyle = col; o.lineWidth = w; o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(q[0], q[1]); o.stroke(); };
+const gImg = name => { if (!name) return null; let im = G.img[name]; if (!im) { im = G.img[name] = new Image(); im.decoding = "async"; im.onload = () => { G.dirty = true; gKick(); }; im.src = name; } return im.complete && im.naturalWidth ? im : null; };
+/* ---------- the room shell, in strips ---------- */
+function gShell(o){
+  const {W, H, F, tex: T} = G, [cx, cy, cz] = G.cam, st = 3;
+  /* ceiling and floor: every screen row is a line of equal depth */
+  for (const [t, y, a, b] of [[T.ceil, GHT, 0, H / 2 - 1], [T.floor, 0, H / 2 + 1, H]]) {
+    for (let sy = Math.floor(a); sy < b; sy += st) { const d = sy + st / 2 - H / 2; if (Math.abs(d) < .5) continue; const Z = -F * (y - cy) / d; if (Z <= 0) continue; const z = cz + Z; if (z > GZ1 || z < GZ0) continue;
+      const Z2 = -F * (y - cy) / (d + st), dv = Math.abs(Z2 - Z) * t.s; const xa = Math.max(GX0, cx - (W / 2) * Z / F), xb = Math.min(GX1, cx + (W / 2) * Z / F); if (xb <= xa) continue;
+      const v = (GZ1 - z) * t.s; o.drawImage(t.c, (xa - GX0) * t.s, Math.max(0, Math.min(t.c.height - 1, v)), (xb - xa) * t.s, Math.max(1, dv), W / 2 + F * (xa - cx) / Z, sy, F * (xb - xa) / Z, st + .6); } }
+  /* side walls: every screen column is a vertical line of equal depth */
+  for (const [t, x, right] of [[T.left, GX0, false], [T.right, GX1, true]]) { const X = x - cx;
+    const s0 = right ? Math.ceil(W / 2 + 1) : 0, s1 = right ? W : Math.floor(W / 2 - 1);
+    for (let sx = s0; sx < s1; sx += st) { const d = sx + st / 2 - W / 2; const Z = F * X / d; if (Z <= .05) continue; const z = cz + Z; if (z > GZ1 || z < GZ0) continue;
+      const Z2 = F * X / (d + st), du = Math.abs(Z2 - Z) * t.s, u = right ? (GZ1 - z) * t.s : (z - GZ0) * t.s;
+      const top = H / 2 - F * (GHT - cy) / Z, bot = H / 2 + F * cy / Z; o.drawImage(t.c, Math.max(0, Math.min(t.c.width - 1, u)), 0, Math.max(1, du), t.c.height, sx, top, st + .6, bot - top); } }
+  const Z = GZ1 - cz, a = gP(GX0, GHT, GZ1), b = gP(GX1, 0, GZ1); o.drawImage(T.back.c, a[0], a[1], b[0] - a[0], b[1] - a[1]); void Z;
+}
+/* ---------- the stations ---------- */
+function gScene(o){
+  const T = G.tex, now = performance.now();
+  /* the TV's backlight on the wall behind it */
+  { const a = gP(2.45, 1.42, 7.99); const r = G.F * 1.1 / a[2]; const g = o.createRadialGradient(a[0], a[1], r * .2, a[0], a[1], r); g.addColorStop(0, "rgba(120,90,255,.35)"); g.addColorStop(1, "rgba(120,90,255,0)"); o.save(); o.globalCompositeOperation = "lighter"; o.fillStyle = g; o.fillRect(a[0] - r, a[1] - r, r * 2, r * 2); o.restore(); }
+  /* the poster, taped up, its corners lifting a little */
+  { const a = gP(-1.3, 2.55, 7.975), b = gP(1.3, .85, 7.975), w = b[0] - a[0], h = b[1] - a[1];
+    o.fillStyle = "rgba(20,16,10,.28)"; o.fillRect(a[0] + w * .008, a[1] + h * .015, w, h);
+    const im = gImg(GD.poster.src); o.drawImage(im || T.poster, a[0], a[1], w, h);
+    o.fillStyle = gLin(o, a[0], 0, a[0] + w, 0, [[0, "rgba(0,0,0,.08)"], [.06, "rgba(0,0,0,0)"], [.94, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,.1)"]]); o.fillRect(a[0], a[1], w, h);
+    o.fillStyle = "rgba(236,226,190,.85)"; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { o.save(); o.translate(a[0] + x * w, a[1] + y * h); o.rotate((x ^ y) ? -.6 : .6); o.fillRect(-w * .03, -h * .015, w * .06, h * .03); o.restore(); } }
+  /* the gaming corner: TV on the wall, a low console, a chair */
+  gShadow(o, 1.72, 3.18, 7.5, 8, .4);
+  gBox(o, [1.72, 3.18, 0, .48, 7.55, 7.98], {top: "#3a3330", side: "#231e1b", front: "#2b2522", paint: (o, x, y, w, h) => { o.fillStyle = gLin(o, x, y, x, y + h, [[0, "#3b332e"], [1, "#221d1a"]]); o.fillRect(x, y, w, h); o.fillStyle = "rgba(0,0,0,.45)"; for (const t of [.33, .66]) o.fillRect(x + w * t, y + h * .08, Math.max(1, w * .004), h * .84); o.fillStyle = "#b9a37a"; for (const t of [.3, .36, .63, .69]) o.fillRect(x + w * t, y + h * .45, w * .02, Math.max(1, h * .03)); } });
+  gBox(o, [2.0, 2.4, .48, .56, 7.62, 7.9], {top: "#f4f4f6", side: "#cfd0d4", front: "#e9eaee", paint: (o, x, y, w, h) => { o.fillStyle = "#57d0ff"; o.fillRect(x + w * .1, y + h * .7, w * .2, Math.max(1, h * .12)); } });
+  gBox(o, [2.62, 2.78, .48, .52, 7.6, 7.7], {top: "#1d1f24", side: "#111", front: "#16181c"});
+  gBox(o, [1.75, 3.15, 1.0, 1.79, 7.93, 7.97], {top: "#111", side: "#0a0a0a", front: "#0c0c0e", paint: (o, x, y, w, h) => { const im = gImg("shot-resolution.jpg"), sx = x + w * .012, sy = y + h * .02, sw = w * .976, sh = h * .955;
+    if (im) { o.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth * sh / sw, sx, sy, sw, sh); o.fillStyle = "rgba(10,12,30,.18)"; o.fillRect(sx, sy, sw, sh); } else { o.fillStyle = "#1a1d3a"; o.fillRect(sx, sy, sw, sh); }
+    o.fillStyle = gLin(o, sx, sy, sx + sw, sy + sh, [[0, "rgba(255,255,255,.1)"], [.4, "rgba(255,255,255,0)"]]); o.fillRect(sx, sy, sw, sh); } });
+  /* a low beanbag in front of the TV */
+  gShadow(o, 1.9, 2.7, 6.45, 7.05, .3);
+  gEll(o, 2.3, .16, 6.75, .42, "#2d3440"); gEll(o, 2.3, .3, 6.75, .34, "#38404e"); gEll(o, 2.22, .4, 6.72, .2, "rgba(255,255,255,.08)");
+  /* the coding desk: two screens, a keyboard, a PC with a little colour in it */
+  gShadow(o, -3.35, -1.75, 7.25, 7.95, .4);
+  for (const x of [-3.3, -1.82]) gBox(o, [x, x + .05, 0, .72, 7.3, 7.9], {top: "#222", side: "#1b1b1d", front: "#2a2a2d"});
+  gBox(o, [-2.08, -1.86, 0, .46, 7.4, 7.88], {top: "#202226", side: "#15171a", front: "#1b1d21", paint: (o, x, y, w, h) => { o.fillStyle = gLin(o, x, y, x, y + h, [[0, "#6f5cff"], [.5, "#3ee0ff"], [1, "#ff5cb5"]]); o.fillRect(x + w * .1, y + h * .1, Math.max(1, w * .05), h * .8); o.fillStyle = "rgba(255,255,255,.12)"; o.fillRect(x + w * .25, y + h * .08, w * .6, h * .84); } });
+  gBox(o, [-3.35, -1.75, .72, .76, 7.25, 7.95], {top: "#c8b08c", side: "#8a7356", front: "#a58a66"});
+  for (const [x0, x1, im] of [[-3.2, -2.6, "shot-carpool.jpg"], [-2.54, -1.94, null]]) {
+    gBox(o, [(x0 + x1) / 2 - .03, (x0 + x1) / 2 + .03, .76, .94, 7.7, 7.74], {top: "#333", side: "#2a2a2a", front: "#3a3a3d"});
+    gBox(o, [x0, x1, .92, 1.27, 7.64, 7.67], {top: "#1a1a1a", side: "#111", front: "#121214", paint: (o, x, y, w, h) => { const sx = x + w * .02, sy = y + h * .03, sw = w * .96, sh = h * .92, ii = im ? gImg(im) : T.code;
+      if (ii) o.drawImage(ii, 0, 0, ii.naturalWidth || ii.width, (ii.naturalWidth || ii.width) * sh / sw, sx, sy, sw, sh); o.fillStyle = gLin(o, sx, sy, sx + sw, sy + sh, [[0, "rgba(255,255,255,.12)"], [.5, "rgba(255,255,255,0)"]]); o.fillRect(sx, sy, sw, sh); } }); }
+  gBox(o, [-2.9, -2.35, .76, .78, 7.34, 7.5], {top: "#e9e9ec", side: "#bdbdc2", front: "#d0d0d4"});
+  gBox(o, [-2.25, -2.18, .76, .785, 7.38, 7.48], {top: "#f2f2f4", side: "#c8c8cc", front: "#dcdce0"});
+  /* office chair, its back to us */
+  gShadow(o, -2.5, -1.9, 6.6, 7.1, .3);
+  gEll(o, -2.2, .05, 6.85, .3, "#1d1d20"); gLine(o, [-2.2, .05, 6.85], [-2.2, .44, 6.85], "#38383c", Math.max(2, G.F * .035 / 6)); gEll(o, -2.2, .46, 6.85, .25, "#202024");
+  gBox(o, [-2.42, -1.98, .52, .98, 6.66, 6.72], {top: "#202024", side: "#18181b", front: "#1c1c20", paint: (o, x, y, w, h) => { o.fillStyle = "#26262b"; o.beginPath(); o.roundRect(x, y, w, h, w * .12); o.fill(); o.strokeStyle = "rgba(255,255,255,.06)"; o.lineWidth = 1; for (let i = 1; i < 9; i++) { o.beginPath(); o.moveTo(x + w * i / 9, y + h * .05); o.lineTo(x + w * i / 9, y + h * .95); o.stroke(); } } });
+  /* the Raspberry Pi bench along the left wall */
+  gShadow(o, -3.6, -2.82, 4.55, 6.65, .45);
+  const bx0 = -3.6, bx1 = -2.86, bz0 = 4.6, bz1 = 6.6;
+  for (const z of [bz0 + .05, bz1 - .1]) gBox(o, [bx1 - .06, bx1 - .01, 0, .88, z, z + .05], {top: "#2c2f33", side: "#2c2f33", front: "#383b40"});
+  gBox(o, [bx0, bx1, .14, .18, bz0 + .05, bz1 - .05], {top: "#6e6a64", side: "#4f4b46", front: "#5a5650"});
+  for (let i = 0; i < 4; i++) { const z0 = bz0 + .15 + i * .48; gBox(o, [bx0 + .1, bx1 - .12, .18, .38, z0, z0 + .4], {top: "#4a4e55", side: "#5b6068", side2: ["#3f5f8c", "#5b6068", "#3f5f8c", "#5b6068"][i], front: "#50555c"}); }
+  gBox(o, [bx0, bx1, .88, .94, bz0, bz1], {top: "#c9a678", side: "#9c7a52", side2: "#b08b5d", front: "#a8865a"});
+  gQx(o, bx1, .885, .94, bz0, bz1, gLin(o, 0, 0, 1, 0, [[0, "#b8925f"], [1, "#b8925f"]]));
+  /* what's on the bench */
+  const top = .94;
+  gBox(o, [-3.5, -3.22, top, top + .01, 5.6, 5.78], {top: "#f2f1ec", side: "#d8d6cf", front: "#e8e6df"});   /* breadboard */
+  for (const [z, col] of [[5.0, "#1f7a3a"], [5.2, "#1f7a3a"], [6.1, "#d8392b"]]) { gBox(o, [-3.38, -3.29, top, top + .02, z, z + .06], {top: col, side: "#0f4a22", front: "#14612d"}); gBox(o, [-3.36, -3.33, top + .02, top + .03, z + .01, z + .03], {top: "#cfd3d6", side: "#9aa0a6", front: "#b8bdc2"}); }
+  for (const [a, b, col] of [[[-3.45, top + .01, 5.65], [-3.34, top + .03, 5.22], "#e0402e"], [[-3.3, top + .01, 5.7], [-3.32, top + .03, 5.04], "#2f6fd6"], [[-3.4, top + .01, 5.75], [-3.31, top + .03, 6.12], "#f0b323"], [[-3.25, top + .01, 5.62], [-3.27, top + .03, 5.24], "#30b860"]]) gLine(o, a, b, col, Math.max(1, G.F * .006 / 5));
+  gBox(o, [-3.55, -3.3, top, top + .09, 4.75, 4.92], {top: "#2c2f33", side: "#1f2124", front: "#2c2f33", paint: (o, x, y, w, h) => { o.fillStyle = "#e33"; o.fillRect(x + w * .1, y + h * .2, w * .3, h * .3); } });   /* soldering station */
+  gBox(o, [-3.5, -3.3, top, top + .04, 6.3, 6.42], {top: "#f0b323", side: "#c99418", front: "#e1a81d", paint: (o, x, y, w, h) => { o.fillStyle = "#222"; o.fillRect(x + w * .15, y + h * .15, w * .7, h * .4); } });   /* multimeter */
+  gBox(o, [-3.58, -3.52, top, top + .3, 5.9, 6.1], {top: "#1b1b1d", side: "#0f1012", side2: "#121317", front: "#141518"});   /* the little touchscreen, facing the room */
+  gQx(o, -3.52, top + .05, top + .28, 5.92, 6.08, "#1c6fd1");
+  gQx(o, -3.52, top + .2, top + .28, 5.92, 6.08, "rgba(255,255,255,.18)");
+  /* a stool at the bench */
+  gShadow(o, -2.75, -2.35, 5.3, 5.7, .25);
+  for (const [dx, dz] of [[-.15, -.15], [.15, -.15], [-.15, .15], [.15, .15]]) gLine(o, [-2.55 + dx, 0, 5.5 + dz], [-2.55 + dx * .5, .66, 5.5 + dz * .5], "#3b3e43", Math.max(1.5, G.F * .022 / 5));
+  gEll(o, -2.55, .68, 5.5, .17, "#2b2e33"); gEll(o, -2.55, .69, 5.5, .15, "#3a3e44");
+  /* Sightline: a high table with the tablet, the webcam and the Pi, and a pull-up banner */
+  gShadow(o, 2.15, 2.85, 4.6, 5.2, .35); gShadow(o, 2.95, 3.5, 4.38, 4.6, .3);
+  gBox(o, [2.95, 3.5, 0, .06, 4.4, 4.58], {top: "#bfc3c8", side: "#8e9298", front: "#a9adb2"});
+  gBox(o, [2.97, 3.48, .06, 1.96, 4.47, 4.49], {top: "#0d2244", side: "#0b1b36", front: "#0e2a55", paint: (o, x, y, w, h) => {
+    o.fillStyle = gLin(o, x, y, x, y + h, [[0, "#14366e"], [.55, "#0d2752"], [1, "#081a38"]]); o.fillRect(x, y, w, h);
+    const cx = x + w / 2, ey = y + h * .26, ew = w * .3; o.strokeStyle = "#7fe0ff"; o.lineWidth = Math.max(1, w * .02); o.beginPath(); o.moveTo(cx - ew, ey); o.quadraticCurveTo(cx, ey - ew * .9, cx + ew, ey); o.quadraticCurveTo(cx, ey + ew * .9, cx - ew, ey); o.stroke(); o.fillStyle = "#7fe0ff"; o.beginPath(); o.arc(cx, ey, ew * .32, 0, 7); o.fill();
+    o.fillStyle = "#fff"; o.textAlign = "center"; o.font = `900 ${Math.max(6, w * .13)}px Manrope,sans-serif`; o.fillText("SIGHTLINE", cx, y + h * .44);
+    o.font = `700 ${Math.max(5, w * .065)}px Manrope,sans-serif`; o.fillStyle = "#ffd36e"; o.fillText("COMMUNITY IMPACT", cx, y + h * .5);
+    o.fillStyle = "rgba(255,255,255,.85)"; o.font = `600 ${Math.max(5, w * .07)}px Manrope,sans-serif`; ["Look at a word.", "Hold for a second.", "It speaks."].forEach((t, i) => o.fillText(t, cx, y + h * (.62 + i * .06)));
+    o.fillStyle = "rgba(255,255,255,.12)"; o.fillRect(x, y, w * .04, h); } });
+  for (const [x, z] of [[2.2, 4.65], [2.8, 4.65], [2.2, 5.15], [2.8, 5.15]]) gBox(o, [x - .02, x + .02, 0, .92, z - .02, z + .02], {top: "#bfc3c8", side: "#9aa0a6", front: "#c9cdd2"});
+  gBox(o, [2.15, 2.85, .92, .96, 4.6, 5.2], {top: "#eceae5", side: "#c9c6bf", front: "#dcd9d2"});
+  gBox(o, [2.18, 2.28, .96, 1.0, 4.95, 5.05], {top: "#d8392b", side: "#a52b20", front: "#e9e9e9"});   /* the Pi, in its red and white case */
+  gBox(o, [2.49, 2.53, .96, 1.04, 4.86, 4.9], {top: "#444", side: "#333", front: "#3a3a3a"});
+  gBox(o, [2.28, 2.74, 1.02, 1.32, 4.78, 4.8], {top: "#1b1b1d", side: "#111", front: "#151517", paint: (o, x, y, w, h) => { const im = gImg("shot-sightline.jpg"), sx = x + w * .03, sy = y + h * .05, sw = w * .94, sh = h * .9;
+    if (im) o.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth * sh / sw, sx, sy, sw, sh); else { o.fillStyle = "#eef3f7"; o.fillRect(sx, sy, sw, sh); } o.fillStyle = gLin(o, sx, sy, sx + sw, sy + sh, [[0, "rgba(255,255,255,.14)"], [.5, "rgba(255,255,255,0)"]]); o.fillRect(sx, sy, sw, sh); } });
+  gBox(o, [2.46, 2.56, 1.32, 1.36, 4.78, 4.82], {top: "#2a2a2a", side: "#1a1a1a", front: "#222", paint: (o, x, y, w, h) => { o.fillStyle = "#0a0a0a"; o.beginPath(); o.arc(x + w / 2, y + h / 2, h * .35, 0, 7); o.fill(); o.fillStyle = "#3ef07a"; o.fillRect(x + w * .8, y + h * .3, Math.max(1, w * .05), Math.max(1, h * .2)); } });
+  /* the tubes overhead, and their glow */
+  for (const x of [-1.5, 1.5]) for (const [z0, z1] of [[5.2, 6.8], [2.9, 4.5]]) { gBox(o, [x - .1, x + .1, 2.86, 2.93, z0, z1], {bot: "#e6e9ec", side: "#c9ccd0", front: "#dfe2e5"}); gBox(o, [x - .06, x + .06, 2.855, 2.86, z0 + .04, z1 - .04], {bot: "#ffffff", front: "#fff"});
+    for (const z of [z0 + .2, z1 - .2]) gLine(o, [x, 2.93, z], [x, 3, z], "#8a8a8a", 1); }
+  o.save(); o.globalCompositeOperation = "lighter"; for (const x of [-1.5, 1.5]) for (const z of [3.3, 4.1, 5.6, 6.4]) { const p = gP(x, 2.84, z); if (p[2] < .2) continue; const r = G.F * .7 / p[2], g = o.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, "rgba(255,255,250,.08)"); g.addColorStop(1, "rgba(255,255,250,0)"); o.fillStyle = g; o.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } o.restore();
+  void now;
+}
+function gRender(){
+  const {W, H, dpr} = G, o = gcv.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0); o.imageSmoothingQuality = "high";
+  o.fillStyle = "#8b8e91"; o.fillRect(0, 0, W, H); gShell(o); gScene(o);
+  gPlaceHots();
+}
+/* ---------- hotspots, sized to each station on screen ---------- */
+function gPlaceHots(){ for (const s of GST) { const b = s.bb, pts = []; for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) { const p = gP(x, y, z); if (p[2] > .1) pts.push(p); }
+  const el = s.el; if (!el) continue; if (pts.length < 8) { el.style.display = "none"; continue; } el.style.display = "";
+  const x0 = Math.max(0, Math.min(...pts.map(p => p[0]))), x1 = Math.min(G.W, Math.max(...pts.map(p => p[0]))), y0 = Math.max(0, Math.min(...pts.map(p => p[1]))), y1 = Math.min(G.H, Math.max(...pts.map(p => p[1])));
+  el.style.transform = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px)`; el.style.width = Math.max(0, x1 - x0).toFixed(1) + "px"; el.style.height = Math.max(0, y1 - y0).toFixed(1) + "px"; } }
+/* ---------- the camera ---------- */
+const gHome = () => [0, 1.55, G.W < G.H ? .4 : -1.2];
+function gFocusCam(s){ const {W, H, F} = G, nar = W <= 760, b = s.bb, c = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, s.k === "pi" ? 5.6 : s.k === "sightline" ? 4.7 : (b[4] + b[5]) / 2];
+  const frac = nar ? .86 : s.side === "c" ? .6 : .48, Z = F * s.w / (frac * W), sxT = nar || s.side === "c" ? W / 2 : s.side === "r" ? W * .3 : W * .7, syT = nar ? H * .27 : s.side === "c" ? H * .38 : H / 2;
+  const cam = [c[0] - (sxT - W / 2) * Z / F, c[1] + (syT - H / 2) * Z / F, c[2] - Z]; cam[0] = Math.max(GX0 + .5, Math.min(GX1 - .5, cam[0])); cam[1] = Math.max(nar ? .35 : .7, Math.min(2.5, cam[1])); cam[2] = Math.max(GZ0 + .3, cam[2]); return cam; }
+function gMove(to, dur){ G.from = G.cam.slice(); G.to = to; G.at = performance.now(); G.dur = reduce ? 1 : dur; gKick(); }
+function gKick(){ if (!G.raf && G.on) G.raf = requestAnimationFrame(gTick); }
+function gTick(now){ G.raf = 0; if (!G.on) return; let busy = false;
+  if (G.to) { const p = Math.min(1, (now - G.at) / G.dur), e = ease(p); G.base = G.from.map((v, i) => v + (G.to[i] - v) * e); if (p >= 1) { G.base = G.to; G.to = null; gArrived(); } else busy = true; G.dirty = true; }
+  /* the head drifts with the pointer (less when you're up close) */
+  const k = G.sel ? .25 : 1; for (let i = 0; i < 2; i++) { const d = G.lookT[i] * k - G.look[i]; if (Math.abs(d) > .002) { G.look[i] += d * .08; busy = true; G.dirty = true; } }
+  /* a slow device draws every other frame while the head drifts, so the pointer never feels sticky */
+  if (G.dirty && (G.to || (G.skip = !G.skip) || (G.cost || 0) < 12)) { G.cam = [G.base[0] + G.look[0], G.base[1] + G.look[1], G.base[2]]; G.dirty = false; const t0 = performance.now(); gRender(); G.cost = (G.cost || 8) * .8 + (performance.now() - t0) * .2; }
+  if (G.dirty) busy = true;
+  if (busy) G.raf = requestAnimationFrame(gTick); }
+function gResize(){ const r = garEl.getBoundingClientRect(); G.W = r.width; G.H = r.height; G.dpr = Math.min(2, devicePixelRatio || 1); G.F = G.W < G.H ? G.W * 1.18 : Math.min(G.W * .77, G.H * 1.3);
+  gcv.width = Math.round(G.W * G.dpr); gcv.height = Math.round(G.H * G.dpr); if (!G.to) G.base = G.sel ? gFocusCam(GST.find(s => s.k === G.sel)) : gHome(); G.dirty = true; gKick(); }
+function gBuild(){ if (G.built) return; G.built = true; G.tex = gTextures(); G.base = gHome();
+  GST.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.className = "g-hot" + (G.used.has(s.k) ? "" : " fresh"); b.dataset.k = s.k; b.setAttribute("aria-label", gTitle(s.k)); b.tabIndex = -1; s.el = b; gHots.appendChild(b); });
+  gHots.addEventListener("click", e => { const b = e.target.closest(".g-hot"); if (b) gOpen(b.dataset.k); });
+  gHots.addEventListener("pointerover", e => { const b = e.target.closest(".g-hot"); if (b) gTip(b); }); gHots.addEventListener("pointerout", e => { if (e.target.closest(".g-hot")) gTip(null); });
+  garEl.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || G.drag) return; const r = garEl.getBoundingClientRect(); G.lookT = [((e.clientX - r.left) / r.width - .5) * .7, -((e.clientY - r.top) / r.height - .5) * .3]; gKick(); });
+  /* on touch, drag to look around the garage */
+  garEl.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest("button,a,.g-panel")) return; G.drag = [e.clientX, e.clientY, ...G.lookT]; });
+  addEventListener("pointermove", e => { if (!G.drag || !G.on) return; const nar = G.W < G.H; G.lookT = [Math.max(-1.3, Math.min(1.3, G.drag[2] - (e.clientX - G.drag[0]) / G.W * (nar ? 3 : 1.4))), Math.max(-.3, Math.min(.3, G.drag[3] + (e.clientY - G.drag[1]) / G.H * .6))]; gKick(); });
+  addEventListener("pointerup", () => { G.drag = null; });
+  $("gBack").addEventListener("click", leaveGarage); $("gStep").addEventListener("click", gStepBack); $("gX").addEventListener("click", gStepBack);
+  ["pointerdown", "click", "wheel", "touchstart", "touchend"].forEach(t => garEl.addEventListener(t, e => e.stopPropagation(), {passive: true}));
+  addEventListener("resize", () => { if (G.on) gResize(); });
+}
+function gTip(b){ const t = $("gTip"); if (!b || G.sel) { t.classList.remove("on"); return; } const r = b.getBoundingClientRect(), sr = garEl.getBoundingClientRect(); t.textContent = b.getAttribute("aria-label"); t.style.left = r.left + r.width / 2 - sr.left + "px"; t.style.top = Math.max(48, r.top - sr.top + 6) + "px"; t.classList.add("on"); }
+/* ---------- walking up to a station, and its card ---------- */
+function gOpen(k){ if (G.sel === k) return; const s = GST.find(x => x.k === k); G.sel = k; gTip(null); G.used.add(k); store.set("pf-gar", [...G.used]); s.el.classList.remove("fresh");
+  garEl.classList.add("near"); $("gPanel").hidden = true; $("gPanel").classList.remove("on"); gMove(gFocusCam(s), 1300); sfx("splash", .05); }
+function gArrived(){ if (!G.sel) { garEl.classList.remove("near"); return; } const s = GST.find(x => x.k === G.sel), pn = $("gPanel"); pn.className = "g-panel side-" + s.side; $("gBody").innerHTML = gView(G.sel); pn.hidden = false;
+  requestAnimationFrame(() => pn.classList.add("on")); setTimeout(() => G.sel && $("gX").focus({preventScroll: true}), 80); }
+function gStepBack(){ if (!G.sel) return; const k = G.sel; G.sel = null; const pn = $("gPanel"); pn.classList.remove("on"); setTimeout(() => { if (!G.sel) pn.hidden = true; }, 300); gMove(gHome(), 1100);
+  setTimeout(() => { const s = GST.find(x => x.k === k); if (G.on && !G.sel && s.el) s.el.focus({preventScroll: true}); }, reduce ? 0 : 1150); }
+function gView(k){
+  if (k === "poster") { const p = GD.poster; return `<small class="g-kick">In the middle of it all</small><h3>${bdEsc(p.title)}</h3><p>${bdEsc(p.text)}</p>`; }
+  const s = GD.stations[k];
+  return `<small class="g-kick">${bdEsc(s.kicker)}</small><h3>${bdEsc(s.title)}</h3><p>${bdEsc(s.text)}</p><div class="g-list">${(s.projects || []).map(p => `<article class="g-card">${p.img ? `<img src="${bdEsc(p.img)}" alt="" loading="lazy" decoding="async">` : ""}<div><b>${bdEsc(p.title)}</b><span>${bdEsc(p.text)}</span>${p.link ? `<a href="${bdEsc(p.link)}" target="_blank" rel="noopener">${bdEsc(p.linkText || "Open it")} <span aria-hidden="true">↗</span></a>` : ""}</div></article>`).join("")}</div>`;
+}
+/* ---------- in and out: through the bedroom door ---------- */
+function enterGarage(){ if (!bedOn || focOn || G.on || !RG || !bedGeo) return; bdTip(null); bdClose(true);
+  const door = bplanes.querySelector('[data-k="garage"]'); FOC = doorGeo(); focKind = "door"; focOn = true; bedEl.classList.add("focus"); stage.classList.add("focusing");
+  focFrom = focV; focGoal = 1; focAt = performance.now(); focT = reduce ? 1 : 1400; if (door) { door.style.transition = reduce ? "none" : "transform 1.1s cubic-bezier(.4,0,.2,1)"; door.style.transform = door.style.transform.replace(/ rotateY\([^)]*\)/, "") + " rotateY(80deg)"; } sfx("splash", .08); }
+function doorGeo(){ const {P, SW} = RG, {M} = bedGeo, D = P * 2.05 * M / (1.15 * P), E = [bX(.05) + Math.max(D, .5 * M), bY(-2.71), bZ(1.15)]; return {tx: SW / 2 - E[0], ty: P / 2 - E[1], tz: P - E[2], w: 0, h: 0}; }
+function garageShow(){ if (G.on) return; G.on = true; gBuild(); garEl.hidden = false; G.sel = null; G.look = [0, 0]; G.lookT = [0, 0]; $("gPanel").hidden = true; garEl.classList.remove("near");
+  gResize(); const h = gHome(); G.base = [h[0], h[1], h[2] - .8]; G.cam = G.base.slice(); gMove(h, 1600);
+  requestAnimationFrame(() => garEl.classList.add("on")); stage.classList.add("ingarage");
+  GST.forEach(s => s.el.tabIndex = 0); setTimeout(() => G.on && $("gBack").focus({preventScroll: true}), 700); }
+function leaveGarage(){ if (!G.on) return; G.on = false; cancelAnimationFrame(G.raf); G.raf = 0; G.sel = null; garEl.classList.remove("on"); stage.classList.remove("ingarage"); GST.forEach(s => s.el && (s.el.tabIndex = -1)); gTip(null);
+  setTimeout(() => { if (!G.on) garEl.hidden = true; }, reduce ? 0 : 450);
+  const door = bplanes.querySelector('[data-k="garage"]'); setTimeout(() => { if (door && !G.on) door.style.transform = door.style.transform.replace(/ rotateY\([^)]*\)/, ""); }, reduce ? 0 : 900);
+  focOn = false; focFrom = focV; focGoal = 0; focAt = performance.now() + (reduce ? 0 : 250); focT = reduce ? 1 : 1400; }
+$("bdGar").addEventListener("click", e => { e.stopPropagation(); enterGarage(); });
 /* ---------- hotspots ---------- */
 function bdTip(b){ const t = $("bdTip"); if (!b || b.dataset.k.startsWith("star")) { t.classList.remove("on"); return; }
   const r = b.getBoundingClientRect(), sr = stage.getBoundingClientRect(); t.textContent = b.getAttribute("aria-label"); t.style.left = r.left + r.width / 2 - sr.left + "px"; t.style.top = Math.max(8, r.top - sr.top - 10) + "px"; t.classList.add("on"); }
@@ -3014,6 +3412,7 @@ function bedHit(k, el){
   if (kind === "polaroid") { const f = $("bdFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); setTimeout(() => bdOpen("polaroid", el), reduce ? 0 : 380); return; }
   if (kind === "cord") return bdOpen("trophy", el, "cord");
   if (kind === "monitor") return monFocus();
+  if (kind === "garage") return enterGarage();
   bdOpen(kind, el, k.split(":")[1]);
 }
 /* ---------- the sheet: grows out of the object you clicked ---------- */
