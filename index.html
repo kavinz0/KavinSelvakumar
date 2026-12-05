@@ -588,6 +588,9 @@ nav{transition:opacity .5s .8s,background .3s,border-color .3s}
 .bp.hot:focus-visible{box-shadow:0 0 0 2px #fff}
 .bp.hot:hover,.bp.hot:focus-visible{translate:0 0 6px}
 .bp.hot.flat:hover,.bp.hot.flat:focus-visible{translate:0 0 3px}
+.bp.hot.vault:hover,.bp.hot.vault:focus-visible{translate:none}
+.bp .wheel{position:absolute;pointer-events:none;transition:transform 1s cubic-bezier(.45,0,.25,1)}
+.bp.vault:hover .wheel{transform:rotate(-14deg)}.bp.vault.spin .wheel{transform:rotate(-540deg)}
 .bp.hot.bk:hover,.bp.hot.bk:focus-visible{translate:22px 0 3px}
 .bp.hot.out{translate:46px 0 0;transition:translate .45s cubic-bezier(.2,.8,.2,1)}
 .bp.hot.fresh::before{content:"";position:absolute;inset:-3px;border:1.5px solid rgb(255 255 255/.75);border-radius:5px;animation:fresh 3.2s ease-in-out infinite;pointer-events:none}
@@ -685,13 +688,15 @@ nav{transition:opacity .5s .8s,background .3s,border-color .3s}
 .garage{position:absolute;inset:0;z-index:12;overflow:hidden;background:#6f7276;opacity:0;transform:scale(1.04);transition:opacity .55s ease,transform 1s cubic-bezier(.2,.9,.3,1);font-family:Manrope,sans-serif;color:#16181d;touch-action:none}
 .garage.on{opacity:1;transform:none}.garage[hidden]{display:none}
 .stage.ingarage .cam,.stage.ingarage .floorc{visibility:hidden;transition:visibility 0s .7s}
+.g-world{position:absolute;inset:0;transform:scale(1.05);will-change:transform}
 #gcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .g-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgb(10 10 14/.4))}
 .g-hots{position:absolute;inset:0}
 .g-hot{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;outline:none;transition:opacity .3s}
 .g-hot::after{content:"";position:absolute;inset:-4px;border-radius:10px;box-shadow:0 0 0 1.5px rgb(255 255 255/.95),0 0 18px 2px rgb(255 255 255/.25);background:rgb(255 255 255/.05);opacity:0;transition:opacity .22s;pointer-events:none}
 .g-hot:hover::after,.g-hot:focus-visible::after{opacity:1}
-.g-hot.fresh::before{content:"";position:absolute;inset:-4px;border:1.5px solid rgb(255 255 255/.75);border-radius:10px;animation:fresh 3.2s ease-in-out infinite;pointer-events:none}
+.g-hot.fresh::before{content:"";position:absolute;left:50%;top:-14px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#ffd36e;box-shadow:0 0 0 4px rgb(255 211 110/.25),0 0 14px #ffd36e;animation:gdot 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes gdot{50%{transform:scale(1.3)}}
 .garage.near .g-hot{pointer-events:none;opacity:0}
 .g-ui{transition:opacity .35s}.garage.near .g-ui{opacity:0;pointer-events:none}
 .g-tip{position:absolute;z-index:3;translate:-50% 0;padding:7px 11px;border-radius:10px;background:#fff;color:#14161c;font:800 13px Manrope,sans-serif;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none;box-shadow:0 10px 24px -10px rgb(0 0 0/.5)}.g-tip.on{opacity:1}
@@ -881,8 +886,7 @@ nav{transition:opacity .5s .8s,background .3s,border-color .3s}
     <div class="bd-sheet" id="bdSheet" role="dialog" aria-modal="true" aria-label="Details" hidden><button class="bd-x" id="bdX" type="button" aria-label="Close">×</button><div class="bd-body" id="bdBody"></div></div>
   </section>
   <section class="garage" id="garage" aria-label="The garage: my engineering workshop" hidden>
-    <canvas id="gcv" aria-hidden="true"></canvas><div class="g-vig" aria-hidden="true"></div>
-    <div class="g-hots" id="gHots"></div>
+    <div class="g-world" id="gWorld"><canvas id="gcv" aria-hidden="true"></canvas><div class="g-hots" id="gHots"></div></div><div class="g-vig" aria-hidden="true"></div>
     <div class="g-tip" id="gTip" aria-hidden="true"></div>
     <div class="g-head g-ui"><small>The garage</small><b>Engineering</b></div>
     <button class="g-back g-ui" id="gBack" type="button"><span aria-hidden="true">←</span> Back to the bedroom <kbd>Esc</kbd></button>
@@ -2121,7 +2125,7 @@ function lookDown(){
 let roomRun = false, fpHidden = false, fCount = 0;
 /* ---------- the far floor, ray-cast row by row: each screen row is a line of equal depth on the floor,
    so one affine pattern transform per row maps the marble (and a light map) exactly as CSS 3D would ---------- */
-let FTX = null, FLM = null, fKey = "";
+let FTX = null, FLM = null, fKey = "", fLow = false, fChg = 0;
 function makeFloorMaps(T, Ww, winW, fy){
   const P = RG.P, SW = RG.SW;
   if (floorImg.naturalWidth) { const tw = 512, th = Math.round(tw * floorImg.naturalHeight / floorImg.naturalWidth), c = document.createElement("canvas"); c.width = tw; c.height = th;
@@ -2157,7 +2161,7 @@ function drawFloor(now){
   const {P, SW} = RG, dpr = Math.min(1.5, devicePixelRatio || 1), cw = Math.round(SW * dpr), ch = Math.round(P * dpr);
   if (floorC.width !== cw || floorC.height !== ch) { floorC.width = cw; floorC.height = ch; fKey = ""; }
   const f = tilt / TILT_UP, T = camRX(tilt) * Math.PI / 180, Y = yaw * f * Math.PI / 180, fo = FOC ? focV : 0, ox = fo && FOC.tx * fo, oy = fo && FOC.ty * fo, oz = fo && FOC.tz * fo;
-  const D = dolly * RG.DL, night = stage.classList.contains("night"), key = T.toFixed(4) + "," + Y.toFixed(4) + "," + D.toFixed(1) + !!FTX + night + fo.toFixed(4); if (key === fKey) return; fKey = key;
+  const D = dolly * RG.DL, night = stage.classList.contains("night"), key = T.toFixed(4) + "," + Y.toFixed(4) + "," + D.toFixed(1) + !!FTX + night + fo.toFixed(4); const settle = key === fKey && fLow && now - fChg > 160; if (key === fKey && !settle) return; const low = !settle && !!fKey && key !== fKey; if (key !== fKey) fChg = now; fKey = key; fLow = low;
   const g = floorC.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, SW, P);
   if (!FTX && floorImg.naturalWidth) makeFloorMaps(Math.min(1000, innerWidth * 1.3), RG.Ww, RG.win.winW, RG.fy);
   g.fillStyle = "#d9d6d0"; g.fillRect(0, 0, SW, P);
@@ -2167,7 +2171,7 @@ function drawFloor(now){
   const hit = (sx, sy) => { const dx = sx - SW / 2, dy = sy - P / 2, dz = -P;
     const uy = cT * dy + sT * dz, uz = -sT * dy + cT * dz; if (uz >= -1e-3) return null;
     const wx = cY * dx + sY * uy, wy = -sY * dx + cY * uy, t = -(P - oz) / uz; return [SW / 2 - ox + t * wx, P / 2 - oy + t * wy - D]; };
-  const bfp = BFL && g.createPattern(night ? BFL.cn : BFL.c, "no-repeat"), pt = g.createPattern(FTX.c, "repeat"), pl = g.createPattern(night ? FLM.cn : FLM.c, "no-repeat"), step = 2;
+  const bfp = BFL && g.createPattern(night ? BFL.cn : BFL.c, "no-repeat"), pt = g.createPattern(FTX.c, "repeat"), pl = g.createPattern(night ? FLM.cn : FLM.c, "no-repeat"), step = fLow ? 4 : 2;
   for (let sy = 0; sy < P; sy += step) {
     const A = hit(0, sy), B = hit(SW, sy), C = hit(0, sy + step); if (!A || !B || !C) continue;
     if (A[1] < RG.fy - P * .6 && B[1] < RG.fy - P * .6) continue;   /* well behind the wall */
@@ -2827,14 +2831,54 @@ const BP = (() => {
     for (const [b, c] of [[h * .5, nt ? "rgba(120,230,255,.9)" : "rgba(120,230,255,.45)"], [h * .2, "rgba(170,240,255,.95)"], [0, "#f2fdff"]]) { o.shadowBlur = b; o.shadowColor = c; o.fillStyle = c; o.fillText(word, w / 2, h * .52); }
     o.shadowBlur = 0; };
   P.shelf = (o, w, h) => { o.fillStyle = lin(o, 0, 0, 0, h, [[0, "#f1ece4"], [1, "#cfc8bd"]]); o.fillRect(0, 0, w, h); o.fillStyle = "rgba(0,0,0,.2)"; o.fillRect(0, h - 1, w, 1); };
-  /* the door to the garage: a white two-panel door with a black lever and a small plaque */
-  P.door = (o, w, h) => { o.fillStyle = lin(o, 0, 0, w, 0, [[0, "#ece9e2"], [.5, "#f6f4ef"], [1, "#e4e0d8"]]); o.fillRect(0, 0, w, h);
-    for (const [y0, y1] of [[.06, .44], [.5, .95]]) { const x = w * .14, ww = w * .72, y = h * y0, hh = h * (y1 - y0); o.fillStyle = "rgba(0,0,0,.07)"; o.fillRect(x, y, ww, hh); o.fillStyle = "#f3f1ec"; o.fillRect(x + w * .03, y + w * .03, ww - w * .06, hh - w * .06);
-      o.fillStyle = "rgba(255,255,255,.8)"; o.fillRect(x, y + hh - 2, ww, 2); o.fillRect(x + ww - 2, y, 2, hh); o.fillStyle = "rgba(0,0,0,.12)"; o.fillRect(x, y, ww, 1.5); o.fillRect(x, y, 1.5, hh); }
-    o.fillStyle = "#1c1d20"; o.beginPath(); o.arc(w * .87, h * .5, w * .035, 0, 7); o.fill(); o.fillRect(w * .76, h * .495, w * .11, h * .012);
-    o.fillStyle = "#23262c"; rr(o, w * .24, h * .2, w * .52, h * .08, 4); o.fill(); o.fillStyle = "#ffd36e"; o.font = `900 ${Math.round(h * .03)}px Manrope,sans-serif`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("GARAGE", w / 2, h * .225);
-    o.fillStyle = "rgba(255,255,255,.75)"; o.font = `700 ${Math.round(h * .018)}px Manrope,sans-serif`; o.fillText("ENGINEERING", w / 2, h * .258);
-    o.fillStyle = "rgba(0,0,0,.18)"; o.fillRect(0, 0, 1.5, h); o.fillRect(w - 1.5, 0, 1.5, h); };
+  /* the door to the garage: a riveted vault door in worn, blackened steel, X-braced panels, a cast wheel in the middle (its own plane, so it can spin) */
+  const steel = (o, x, y, w, h, seed, base = "#202226") => { o.fillStyle = base; o.fillRect(x, y, w, h); const r = rnd(seed);
+    o.save(); o.beginPath(); o.rect(x, y, w, h); o.clip();
+    /* mill scale and wipe marks: soft grey smudges, a few bright scuffs */
+    o.filter = `blur(${Math.max(1, w * .02)}px)`; for (let k = 0; k < 26; k++) { o.fillStyle = `rgba(${120 + r() * 50},${124 + r() * 50},${132 + r() * 50},${.05 + r() * .12})`; o.beginPath(); o.ellipse(x + r() * w, y + r() * h, w * (.05 + r() * .25), h * (.01 + r() * .05), (r() - .5) * 1.2, 0, 7); o.fill(); } o.filter = "none";
+    o.strokeStyle = "rgba(200,205,212,.08)"; o.lineWidth = 1; for (let k = 0; k < 40; k++) { const sx = x + r() * w, sy = y + r() * h, l = w * (.03 + r() * .12), a = (r() - .5) * .8; o.beginPath(); o.moveTo(sx, sy); o.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); o.stroke(); }
+    grain(o, x + w, y + h, w * h / 30, .1, seed + 3); o.restore(); };
+  const bar = (o, x, y, w, h, seed) => { steel(o, x, y, w, h, seed, "#2b2e33"); o.fillStyle = "rgba(255,255,255,.14)"; o.fillRect(x, y, w, Math.max(1, h * .08)); o.fillRect(x, y, Math.max(1, w * .08), h);
+    o.fillStyle = "rgba(0,0,0,.45)"; o.fillRect(x, y + h - Math.max(1, h * .1), w, Math.max(1, h * .1)); o.fillRect(x + w - Math.max(1, w * .1), y, Math.max(1, w * .1), h); };
+  const rivet = (o, x, y, r) => { o.fillStyle = "rgba(0,0,0,.55)"; o.beginPath(); o.arc(x + r * .35, y + r * .45, r * 1.05, 0, 7); o.fill();
+    const g = o.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); g.addColorStop(0, "#e6e9ec"); g.addColorStop(.35, "#8d939a"); g.addColorStop(.8, "#3a3e44"); g.addColorStop(1, "#1a1c1f"); o.fillStyle = g; o.beginPath(); o.arc(x, y, r, 0, 7); o.fill(); };
+  const rivets = (o, x0, y0, x1, y1, n, r) => { for (let i = 0; i <= n; i++) rivet(o, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r); };
+  const brace = (o, ax, ay, bx, by, t, seed) => { const a = Math.atan2(by - ay, bx - ax), l = Math.hypot(bx - ax, by - ay); o.save(); o.translate(ax, ay); o.rotate(a); o.fillStyle = "rgba(0,0,0,.5)"; o.fillRect(0, -t / 2 + t * .18, l, t); bar(o, 0, -t / 2, l, t, seed); o.restore(); };
+  P.door = (o, w, h) => {
+    steel(o, 0, 0, w, h, 11, "#1b1d20");
+    const fb = w * .07, rv = w * .018;
+    /* the inner flat-bar frame, the cross bars, and X braces in the top and bottom panels */
+    const ix0 = fb, ix1 = w - fb, iy0 = fb, iy1 = h - fb, b1 = h * .29, b2 = h * .6, t = w * .06;
+    o.fillStyle = "rgba(0,0,0,.35)"; o.fillRect(ix0, iy0, ix1 - ix0, iy1 - iy0);
+    steel(o, ix0 + t, iy0 + t, ix1 - ix0 - t * 2, iy1 - iy0 - t * 2, 21, "#15171a");
+    brace(o, ix0 + t, iy0 + t, ix1 - t, b1, t * .9, 31); brace(o, ix1 - t, iy0 + t, ix0 + t, b1, t * .9, 32);
+    brace(o, ix0 + t, b2 + t, ix1 - t, iy1 - t, t * .9, 33); brace(o, ix1 - t, b2 + t, ix0 + t, iy1 - t, t * .9, 34);
+    for (const [x, y, ww, hh, sd] of [[ix0, iy0, ix1 - ix0, t, 41], [ix0, iy1 - t, ix1 - ix0, t, 42], [ix0, iy0, t, iy1 - iy0, 43], [ix1 - t, iy0, t, iy1 - iy0, 44], [ix0, b1, ix1 - ix0, t, 45], [ix0, b2, ix1 - ix0, t, 46]]) bar(o, x, y, ww, hh, sd);
+    /* rivets: down the outer frame, along every bar, and on the braces */
+    rivets(o, fb * .5, h * .03, fb * .5, h * .97, 16, rv); rivets(o, w - fb * .5, h * .03, w - fb * .5, h * .97, 16, rv); rivets(o, w * .12, fb * .5, w * .88, fb * .5, 5, rv);
+    for (const y of [iy0 + t / 2, b1 + t / 2, b2 + t / 2, iy1 - t / 2]) rivets(o, ix0 + t * 1.6, y, ix1 - t * 1.6, y, 6, rv * .9);
+    for (const [ya, yb] of [[iy0 + t, b1], [b2 + t, iy1 - t]]) { for (let i = 1; i < 6; i++) { const k = i / 6; rivet(o, ix0 + t + (ix1 - ix0 - t * 2) * k, ya + (yb - ya) * k, rv * .85); rivet(o, ix1 - t - (ix1 - ix0 - t * 2) * k, ya + (yb - ya) * k, rv * .85); } }
+    /* the wheel's shadow and its hub plate (the wheel itself is its own plane) */
+    const cx = w / 2, cy = (b1 + t + b2) / 2, R = w * .31; o.fillStyle = "rgba(0,0,0,.45)"; o.beginPath(); o.arc(cx + R * .06, cy + R * .1, R * 1.02, 0, 7); o.lineWidth = R * .16; o.strokeStyle = "rgba(0,0,0,.4)"; o.stroke();
+    o.fillStyle = "rgba(255,255,255,.06)"; o.fillRect(0, 0, w, h * .004); o.fillStyle = "rgba(0,0,0,.4)"; o.fillRect(0, 0, 2, h); o.fillRect(w - 2, 0, 2, h);
+  };
+  /* the cast wheel: a ring, six spokes, a hub, raised lettering; light from the window side */
+  P.wheel = (o, s) => { const c = s / 2, R = s * .44, tk = s * .095; o.clearRect(0, 0, s, s);
+    const metal = (x0, y0, x1, y1) => lin(o, x0, y0, x1, y1, [[0, "#c9c0b0"], [.3, "#8f8676"], [.6, "#5e574c"], [1, "#2f2b26"]]);
+    o.lineCap = "round";
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + .3; o.strokeStyle = "rgba(0,0,0,.35)"; o.lineWidth = tk * .9; o.beginPath(); o.moveTo(c + 2, c + 3); o.lineTo(c + Math.cos(a) * R + 2, c + Math.sin(a) * R + 3); o.stroke();
+      o.strokeStyle = metal(c - R, c - R, c + R, c + R); o.lineWidth = tk * .75; o.beginPath(); o.moveTo(c, c); o.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); o.stroke();
+      o.strokeStyle = "rgba(255,255,255,.25)"; o.lineWidth = tk * .15; o.beginPath(); o.moveTo(c + Math.cos(a - .05) * R * .2, c + Math.sin(a - .05) * R * .2); o.lineTo(c + Math.cos(a - .02) * R * .9, c + Math.sin(a - .02) * R * .9); o.stroke(); }
+    o.strokeStyle = "rgba(0,0,0,.4)"; o.lineWidth = tk * 1.1; o.beginPath(); o.arc(c + 2, c + 3, R, 0, 7); o.stroke();
+    o.strokeStyle = metal(c - R, c - R, c + R, c + R); o.lineWidth = tk; o.beginPath(); o.arc(c, c, R, 0, 7); o.stroke();
+    o.strokeStyle = "rgba(255,255,255,.35)"; o.lineWidth = tk * .18; o.beginPath(); o.arc(c, c, R + tk * .28, Math.PI * .95, Math.PI * 1.6); o.stroke();
+    o.strokeStyle = "rgba(0,0,0,.35)"; o.lineWidth = tk * .18; o.beginPath(); o.arc(c, c, R - tk * .3, Math.PI * .1, Math.PI * .7); o.stroke();
+    o.fillStyle = metal(c - s * .1, c - s * .1, c + s * .1, c + s * .1); o.beginPath(); o.arc(c, c, s * .085, 0, 7); o.fill(); o.fillStyle = "#121212"; o.beginPath(); o.arc(c, c, s * .03, 0, 7); o.fill();
+    o.save(); o.translate(c, c); o.fillStyle = "rgba(40,34,28,.75)"; o.font = `800 ${Math.max(5, Math.round(tk * .5))}px Manrope,sans-serif`; o.textAlign = "center"; o.textBaseline = "middle";
+    const txt = "OPEN →"; [...txt].forEach((ch, i) => { const a = Math.PI * .5 + (i - txt.length / 2) * .09; o.save(); o.rotate(a - Math.PI / 2); o.translate(0, R); o.rotate(Math.PI); o.fillText(ch, 0, 0); o.restore(); }); o.restore(); };
+  P.endWall = (o, w, h) => { o.fillStyle = lin(o, 0, 0, w, 0, [[0, "#bfb6a8"], [1, "#d6cec2"]]); o.fillRect(0, 0, w, h); o.fillStyle = lin(o, 0, 0, 0, h, [[0, "rgba(40,30,20,.12)"], [.5, "rgba(0,0,0,0)"], [1, "rgba(40,30,20,.1)"]]); o.fillRect(0, 0, w, h);
+    const bb = h * .09 / 3.3; o.fillStyle = "#e9e3d8"; o.fillRect(0, h - bb, w, bb); o.fillStyle = "rgba(0,0,0,.08)"; o.fillRect(0, h - bb - 2, w, 2);
+    o.fillStyle = lin(o, 0, 0, w * .15, 0, [[0, "rgba(30,22,14,.25)"], [1, "rgba(30,22,14,0)"]]); o.fillRect(0, 0, w * .15, h); };
   P.guitar = (o, w, h) => { const c = w / 2; o.fillStyle = "#333"; o.fillRect(c - 1, 0, 2, h * .04);
     o.fillStyle = "#2a1a10"; rr(o, c - w * .12, h * .02, w * .24, h * .1, 4); o.fill(); o.fillStyle = "#ccc"; for (let k = 0; k < 3; k++) { o.fillRect(c - w * .18, h * (.04 + k * .025), w * .06, h * .01); o.fillRect(c + w * .12, h * (.04 + k * .025), w * .06, h * .01); }
     o.fillStyle = "#3a2515"; o.fillRect(c - w * .06, h * .11, w * .12, h * .42); o.fillStyle = "rgba(255,255,255,.5)"; for (let k = 0; k < 14; k++) o.fillRect(c - w * .06, h * (.13 + k * .028), w * .12, 1);
@@ -2903,12 +2947,13 @@ const BSCENE = [
   {p: "drawer", t: "front", a: [-.39, 0], d: .67, z: [.49, .7], hot: "drawer", tip: "Résumé drawer", k: 0},
   {p: "drawer", t: "front", a: [-.39, 0], d: .67, z: [.26, .47], k: 1},
   {p: "drawer", t: "front", a: [-.39, 0], d: .67, z: [.02, .24], k: 2},
-  {p: "door", t: "front", a: [-2.98, -2.44], d: .012, z: [0, 2.03], hot: "garage", tip: "Into the garage"},
-  {p: "skate", t: "front", a: [-1.96, -1.76], d: .07, z: [0, .8]},
-  {p: "beanbag", t: "front", a: [-2.4, -1.72], d: .55, z: [0, .5]},
-  {p: "chair", t: "front", a: [-1.68, -1.08], d: .98, z: [0, 1.12]},
+  {p: "endWall", t: "side", a: -3.19, d: [0, 1.7], z: [0, 3.3], lo: true},
+  {p: "door", t: "front", a: [-2.3, -1.64], d: .014, z: [0, 2.06], hot: "garage", tip: "Into the garage", wheel: true},
+  {p: "skate", t: "front", a: [-2.64, -2.46], d: .07, z: [0, .8]},
+  {p: "beanbag", t: "front", a: [-3.12, -2.5], d: .62, z: [0, .5]},
+  {p: "chair", t: "front", a: [-1.5, -.9], d: .98, z: [0, 1.12]},
   /* wall */
-  {p: "calendar", t: "front", a: [-1.66, -1.28], d: .01, z: [1.24, 1.72], hot: "calendar", tip: "My goals"},
+  {p: "calendar", t: "front", a: [-1.45, -1.15], d: .01, z: [1.28, 1.7], hot: "calendar", tip: "My goals"},
   {p: "pinboard", t: "front", a: [-1.12, -.32], d: .015, z: [1.26, 1.92], hot: "pinboard", tip: "My story so far"},
   {p: "dartboard", t: "front", a: [-.16, .22], d: .02, z: [1.3, 1.68]},
   {p: "shelf", t: "top", a: [.3, 1.34], d: [0, .2], z: 1.06},
@@ -2955,6 +3000,7 @@ function buildBed(){
     if (s.hot && s.hot.startsWith("star") && store.get("pf-found", []).includes(s.hot)) el.classList.add("got");
     const cv = document.createElement("canvas"); el.appendChild(cv); s.cv = cv; s.el = el;
     if (s.vinyl) { const v = document.createElement("canvas"); v.className = "vinyl"; el.appendChild(v); s.vc = v; }
+    if (s.wheel) { const v = document.createElement("canvas"); v.className = "wheel"; el.appendChild(v); s.wc = v; el.classList.add("vault"); }
     bplanes.appendChild(el); });
   placeBed(); paintBed();
   bplanes.addEventListener("pointerdown", e => { if (e.target.closest(".bp.hot")) e.stopPropagation(); });
@@ -2965,7 +3011,10 @@ function buildBed(){
 function paintBed(){
   if (!bedGeo || !bedBuilt) return;
   const {P, R} = bedGeo, nt = night, rs = Math.min(1.6, P / R * Math.min(2, devicePixelRatio || 1) * 1.5);
-  BED.forEach(s => { const W = Math.max(2, Math.round(s.w * rs)), H = Math.max(2, Math.round(s.h * rs)); s.cv.width = W; s.cv.height = H; s.rs = rs; paintPlane(s, performance.now());
+  BED.forEach(s => { const k = s.lo ? .25 : 1, W = Math.max(2, Math.round(s.w * rs * k)), H = Math.max(2, Math.round(s.h * rs * k)); s.cv.width = W; s.cv.height = H; s.rs = rs; paintPlane(s, performance.now());
+    if (s.wc) { const ws = s.w * .66, Wv = Math.round(ws * rs * 1.3); s.wc.width = s.wc.height = Wv; const v = s.wc.getContext("2d"); v.scale(Wv / ws, Wv / ws); BP.wheel(v, ws);
+      if (night) { v.globalCompositeOperation = "source-atop"; v.fillStyle = "rgba(24,30,58,.5)"; v.fillRect(0, 0, ws, ws); }
+      const b1 = s.h * .29, b2 = s.h * .6, t = s.w * .06, cy = (b1 + t + b2) / 2; Object.assign(s.wc.style, {width: ws + "px", height: ws + "px", left: (s.w - ws) / 2 + "px", top: cy - ws / 2 + "px"}); }
     if (s.vc) { const vs = s.h * .86, Wv = Math.round(vs * rs); s.vc.width = s.vc.height = Wv; const v = s.vc.getContext("2d"); v.scale(Wv / vs, Wv / vs); BP.vinyl(v, vs, vs);
       Object.assign(s.vc.style, {width: vs + "px", height: vs + "px", left: s.w * .12 + "px", top: s.h * .07 + "px"}); } });
   paintBedWall();
@@ -2993,16 +3042,26 @@ function paintBedWall(){
     o.beginPath(); o.moveTo(x1, y0); o.lineTo(x1 - w, y0 + P * .09); o.lineTo(x1 - w, y0 + h + P * .12); o.lineTo(x1, y0 + h); o.closePath(); o.fill(); }
   o.restore();
   /* the doorway to the garage: dark beyond, a white casing around it */
-  { const x0 = X(-2.98), x1 = X(-2.44), y0 = Y(2.03); o.fillStyle = "#f2f0eb"; o.fillRect(X(-3.06), Y(2.11), X(-2.36) - X(-3.06), HH - Y(2.11));
-    gr = o.createLinearGradient(0, y0, 0, HH); gr.addColorStop(0, "#3c3f44"); gr.addColorStop(.7, "#5d6166"); gr.addColorStop(1, "#8b8e91"); o.fillStyle = gr; o.fillRect(x0, y0, x1 - x0, HH - y0);
+  { const x0 = X(-2.3), x1 = X(-1.64), y0 = Y(2.06), fx0 = X(-2.42), fx1 = X(-1.52), fy0 = Y(2.18);
+    o.fillStyle = "rgba(30,22,14,.35)"; o.fillRect(fx0 - M * .02, fy0 + M * .02, fx1 - fx0 + M * .03, HH - fy0);
+    gr = o.createLinearGradient(fx0, 0, fx1, 0); gr.addColorStop(0, "#2a2c30"); gr.addColorStop(.5, "#3a3d42"); gr.addColorStop(1, "#24262a"); o.fillStyle = gr; o.fillRect(fx0, fy0, fx1 - fx0, HH - fy0);
+    o.fillStyle = "rgba(255,255,255,.12)"; o.fillRect(fx0, fy0, fx1 - fx0, M * .006); o.fillRect(fx0, fy0, M * .006, HH - fy0);
+    const rv = M * .011; for (let i = 0; i <= 13; i++) for (const xx of [X(-2.36), X(-1.58)]) { const yy = fy0 + (HH - fy0) * (.04 + i * .07); gr = o.createRadialGradient(xx - rv * .3, yy - rv * .3, 0, xx, yy, rv); gr.addColorStop(0, "#d6d9dc"); gr.addColorStop(.6, "#5c6168"); gr.addColorStop(1, "#1b1d20"); o.fillStyle = gr; o.beginPath(); o.arc(xx, yy, rv, 0, 7); o.fill(); }
+    for (let i = 0; i <= 5; i++) { const xx = fx0 + (fx1 - fx0) * (.12 + i * .152), yy = Y(2.12); gr = o.createRadialGradient(xx - rv * .3, yy - rv * .3, 0, xx, yy, rv); gr.addColorStop(0, "#d6d9dc"); gr.addColorStop(.6, "#5c6168"); gr.addColorStop(1, "#1b1d20"); o.fillStyle = gr; o.beginPath(); o.arc(xx, yy, rv, 0, 7); o.fill(); }
+    const dh = HH - y0, fl = y0 + dh * .62; gr = o.createLinearGradient(0, y0, 0, fl); gr.addColorStop(0, "#c9c6bf"); gr.addColorStop(1, "#b5b1a9"); o.fillStyle = gr; o.fillRect(x0, y0, x1 - x0, fl - y0);
+    o.fillStyle = "rgba(120,114,104,.35)"; for (let yy = fl - dh * .05; yy > y0; yy -= dh * .05) o.fillRect(x0, yy, x1 - x0, 1); for (let r = 0, yy = fl; yy > y0; yy -= dh * .05, r++) for (let xx = x0 + (r % 2) * (x1 - x0) * .1; xx < x1; xx += (x1 - x0) * .2) o.fillRect(xx, yy - dh * .05, 1, dh * .05);
+    o.fillStyle = "#f8fbff"; o.fillRect(x0 + (x1 - x0) * .2, y0 + dh * .05, (x1 - x0) * .6, dh * .012);
+    gr = o.createLinearGradient(0, fl, 0, HH); gr.addColorStop(0, "#7c7f83"); gr.addColorStop(1, "#9a9da0"); o.fillStyle = gr; o.fillRect(x0, fl, x1 - x0, HH - fl);
+    o.fillStyle = "rgba(255,255,255,.25)"; o.fillRect(x0 + (x1 - x0) * .45, fl + dh * .04, (x1 - x0) * .1, dh * .3);
+    gr = o.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(.15, "rgba(0,0,0,0)"); gr.addColorStop(.85, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.35)"); o.fillStyle = gr; o.fillRect(x0, y0, x1 - x0, dh);
     gr = o.createLinearGradient(x1, 0, x0, 0); gr.addColorStop(0, "rgba(255,250,235,.25)"); gr.addColorStop(1, "rgba(255,250,235,0)"); o.fillStyle = gr; o.fillRect(x0, y0, x1 - x0, HH - y0); }
   /* baseboard */
   gr = o.createLinearGradient(0, Y(.09), 0, HH); gr.addColorStop(0, "#f1ece3"); gr.addColorStop(1, "#d8d1c6"); o.fillStyle = gr; o.fillRect(0, Y(.09), LW, .09 * M); o.fillStyle = "rgba(0,0,0,.08)"; o.fillRect(0, Y(.09) - 2, LW, 2);
   /* soft shadows thrown to the left of everything near the wall */
   o.save(); o.filter = `blur(${Math.round(M * .03)}px)`; o.fillStyle = "rgba(40,28,16,.32)";
   const sh = (a0, a1, z0, z1, k = 1) => { o.globalAlpha = k; o.fillRect(X(a0) - M * .04, Y(z1) + M * .02, (a1 - a0) * M, (z1 - z0) * M); };
-  sh(-1.55, .02, 0, .76, 1); sh(.78, 2.42, 0, .58, .9); sh(.28, .7, 0, .56, .8); sh(-1.66, -1.28, 1.24, 1.72, .5); sh(-1.12, -.32, 1.26, 1.92, .6); sh(-.16, .22, 1.3, 1.68, .5);
-  sh(.3, 1.34, 1.0, 1.06, .7); sh(.3, 1.34, 1.36, 1.42, .7); sh(1.86, 2.16, .66, 1.58, .35); sh(-1.12, -.52, .76, 1.17, .35); sh(-1.96, -1.76, 0, .8, .4);
+  sh(-1.55, .02, 0, .76, 1); sh(.78, 2.42, 0, .58, .9); sh(.28, .7, 0, .56, .8); sh(-1.45, -1.15, 1.28, 1.7, .5); sh(-1.12, -.32, 1.26, 1.92, .6); sh(-.16, .22, 1.3, 1.68, .5);
+  sh(.3, 1.34, 1.0, 1.06, .7); sh(.3, 1.34, 1.36, 1.42, .7); sh(1.86, 2.16, .66, 1.58, .35); sh(-1.12, -.52, .76, 1.17, .35); sh(-2.64, -2.46, 0, .8, .4);
   o.restore();
   /* the gap behind the desk is darker */
   gr = o.createLinearGradient(0, Y(.75), 0, Y(0)); gr.addColorStop(0, "rgba(20,14,8,.45)"); gr.addColorStop(1, "rgba(20,14,8,.15)"); o.fillStyle = gr; o.fillRect(X(-1.55), Y(.75), 1.57 * M, .75 * M);
@@ -3029,9 +3088,9 @@ function makeBedFloor(){
     /* shadows */
     o.save(); o.filter = `blur(${Math.round(M * .03 * s * 2.5)}px)`;
     const sh = (d0, d1, a0, a1, al) => { o.fillStyle = `rgba(20,14,8,${al})`; o.fillRect(fx(d0), fy2(a1), fx(d1) - fx(d0), fy2(a0) - fy2(a1)); };
-    sh(0, 1.04, .76, 2.44, .55); sh(0, .45, .26, .72, .5); sh(0, .72, -1.57, .04, .35); sh(.6, .7, -.4, 0, .4); sh(.9, 1.08, -1.6, -1.15, .3); sh(.45, .62, -2.36, -1.76, .4); sh(.25, .34, .05, .26, .35);
+    sh(0, 1.04, .76, 2.44, .55); sh(0, .45, .26, .72, .5); sh(0, .72, -1.57, .04, .35); sh(.6, .7, -.4, 0, .4); sh(.9, 1.08, -1.42, -.97, .3); sh(.5, .7, -3.08, -2.54, .4); sh(.25, .34, .05, .26, .35);
     o.restore();
-    const g = o.createRadialGradient(fx(1.02), fy2(-1.38), 0, fx(1.02), fy2(-1.38), M * .3); g.addColorStop(0, "rgba(20,14,8,.45)"); g.addColorStop(1, "rgba(20,14,8,0)"); o.fillStyle = g; o.fillRect(0, 0, W, H);
+    const g = o.createRadialGradient(fx(1.02), fy2(-1.2), 0, fx(1.02), fy2(-1.2), M * .3); g.addColorStop(0, "rgba(20,14,8,.45)"); g.addColorStop(1, "rgba(20,14,8,0)"); o.fillStyle = g; o.fillRect(0, 0, W, H);
     if (nt) { const l = o.createRadialGradient(fx(.4), fy2(-.02), 0, fx(.4), fy2(-.02), M * 1.1); l.addColorStop(0, "rgba(255,190,110,.35)"); l.addColorStop(1, "rgba(255,190,110,0)"); o.globalCompositeOperation = "lighter"; o.fillStyle = l; o.fillRect(0, 0, W, H); }
     return c; };
   BFL = {c: paint(false), cn: paint(true), s, x0, y0}; fKey = "";
@@ -3051,7 +3110,8 @@ function closeBed(){
 }
 /* until it's been picked up, the phone buzzes now and then: it's the one thing a recruiter should find */
 setInterval(() => { if (!bedOn || !stage.classList.contains("inside") || bedUsed.has("phone") || !$("bdSheet").hidden) return; const ph = bplanes.querySelector('[data-k="phone"]'); if (!ph) return; ph.classList.remove("ringing"); void ph.offsetWidth; ph.classList.add("ringing"); setTimeout(() => ph.classList.remove("ringing"), 800); }, 7000);
-function bedArrived(){ if (matchMedia("(pointer:coarse)").matches) $("bdHint").lastChild.textContent = "Tap what\u2019s outlined · drag to look around"; stage.classList.add("inside"); bedEl.classList.add("ready"); [...bplanes.querySelectorAll(".hot")].forEach(b => b.tabIndex = 0); if (bedKb) $("bdBack").focus({preventScroll: true}); }
+function gPrebuild(){ if (G.tex) return; const go = () => { if (!G.tex) G.tex = gTextures(); }; "requestIdleCallback" in window ? requestIdleCallback(go, {timeout: 4000}) : setTimeout(go, 600); }
+function bedArrived(){ gPrebuild(); if (matchMedia("(pointer:coarse)").matches) $("bdHint").lastChild.textContent = "Tap what\u2019s outlined · drag to look around"; stage.classList.add("inside"); bedEl.classList.add("ready"); [...bplanes.querySelectorAll(".hot")].forEach(b => b.tabIndex = 0); if (bedKb) $("bdBack").focus({preventScroll: true}); }
 /* ---------- the monitor: walk up to the desk, look at the screen, step back ---------- */
 let scrI = 0, scrMade = false;
 const SCR = () => BD.screen || [];
@@ -3061,11 +3121,10 @@ function scrSize(){ const el = $("bdScr"); el.style.setProperty("--sw", FOC.w.to
 function monFocus(){ if (focOn || !bedOn || !RG || !bedGeo) return; FOC = focusGeo(); scrSize(); focOn = true; focKind = "monitor"; bdTip(null);
   bedEl.classList.add("focus"); stage.classList.add("focusing"); focFrom = focV; focGoal = 1; focAt = performance.now(); focT = reduce ? 1 : 1500; sfx("splash", .06); }
 function monBack(){ if (!focOn) return; focOn = false; scrHide(); focFrom = focV; focGoal = 0; focAt = performance.now() + (reduce ? 0 : 160); focT = reduce ? 1 : 1300; }
-function monReset(){ if (G.on) { G.on = false; garEl.classList.remove("on"); garEl.hidden = true; stage.classList.remove("ingarage"); } focOn = false; focV = focFrom = focGoal = 0; FOC = null; scrHide(true); bedEl.classList.remove("focus"); stage.classList.remove("focusing"); }
+function monReset(){ doorT.forEach(clearTimeout); { const d = gDoor(); if (d) { d.classList.remove("spin"); d.style.transform = d.style.transform.replace(/ rotateY\([^)]*\)/, ""); } } if (G.on) { G.on = false; garEl.classList.remove("on"); garEl.hidden = true; stage.classList.remove("ingarage"); } focOn = false; focV = focFrom = focGoal = 0; FOC = null; scrHide(true); bedEl.classList.remove("focus"); stage.classList.remove("focusing"); }
 function focStep(now){ if (focFrom === focGoal && focV === focGoal) return; const p = Math.max(0, Math.min(1, (now - focAt) / focT)); focV = focFrom + (focGoal - focFrom) * ease(p);
-  if (focGoal && focOn && focKind === "door" && focV > .55 && !G.on) garageShow();
   if (p < 1) return; focV = focFrom = focGoal;
-  if (focGoal) { if (focOn && focKind === "monitor") scrShow(); }
+  if (focGoal) { if (focOn && focKind === "monitor") scrShow(); if (focOn && focKind === "door") doorOpen(); }
   else { FOC = null; bedEl.classList.remove("focus"); stage.classList.remove("focusing"); const m = focKind === "door" ? $("bdGar") : bplanes.querySelector('[data-k="monitor"]'); if (m && bedOn) m.focus({preventScroll: true}); } }
 function scrBuild(){ if (scrMade) return; scrMade = true; const S = SCR();
   $("scrTrack").innerHTML = S.map((x, i) => `<figure class="sl" data-i="${i}" aria-label="${i + 1} of ${S.length}: ${bdEsc(x.title)}">${x.img ? `<img src="${bdEsc(x.img)}" alt="${bdEsc(x.title)}, a screenshot"${i ? ' loading="lazy"' : ""} decoding="async">` : `<div class="sl-ph"><svg viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M40 30h70l20 12v36l-20 12H40z"/><path d="M130 46l40-16v60l-40-16"/><circle cx="75" cy="60" r="16"/><path d="M75 44v32M59 60h32M20 60h20M170 60h14" stroke-dasharray="3 4"/></g></svg><span>Screenshot coming soon</span></div>`}</figure>`).join("");
@@ -3090,6 +3149,7 @@ function scrHide(now){ const el = $("bdScr"); el.classList.remove("on"); if (now
    The camera only moves, it never turns, so every face that looks at you is an exact rectangle. */
 const GD = DATA.garage, garEl = $("garage"), gcv = $("gcv"), gHots = $("gHots");
 const GX0 = -3.6, GX1 = 3.6, GHT = 3, GZ0 = -3, GZ1 = 8;
+const gWorld = $("gWorld");
 const G = {on: false, built: false, W: 0, H: 0, F: 0, dpr: 1, cam: [0, 1.55, -1.2], from: null, to: null, at: 0, dur: 1, look: [0, 0], lookT: [0, 0], sel: null, raf: 0, dirty: true, tex: null, img: {}, used: new Set(store.get("pf-gar", [])), drag: null};
 /* each station: its box in the room (metres), the size to frame when you walk up to it, and which side its card opens on */
 const GST = [
@@ -3219,17 +3279,22 @@ function gPoly(o, pts, fill){ o.beginPath(); pts.forEach((p, i) => i ? o.lineTo(
 /* a box: top, bottom and the side faces you can see, then its front as an exact rectangle (paint gets that rectangle) */
 function gBox(o, b, c){ const [x0, x1, y0, y1, z0, z1] = b, [cx, cy, cz] = G.cam; if (z1 - cz < .08) return null;
   const zf = Math.max(z0, cz + .08), P = gP;
-  if (cy > y1 && c.top) gPoly(o, [P(x0, y1, zf), P(x1, y1, zf), P(x1, y1, z1), P(x0, y1, z1)], c.top);
+  if (cy > y1 && c.top) { const q = [P(x0, y1, zf), P(x1, y1, zf), P(x1, y1, z1), P(x0, y1, z1)]; gPoly(o, q, c.top); if (G.hq) { const g = o.createLinearGradient(0, q[2][1], 0, q[0][1]); g.addColorStop(0, "rgba(0,0,0,.12)"); g.addColorStop(1, "rgba(255,255,255,.1)"); gPoly(o, q, g); } }
   if (cy < y0 && c.bot) gPoly(o, [P(x0, y0, zf), P(x1, y0, zf), P(x1, y0, z1), P(x0, y0, z1)], c.bot);
-  if (cx < x0 && c.side) gPoly(o, [P(x0, y0, zf), P(x0, y1, zf), P(x0, y1, z1), P(x0, y0, z1)], c.side);
-  if (cx > x1 && (c.side2 || c.side)) gPoly(o, [P(x1, y0, zf), P(x1, y1, zf), P(x1, y1, z1), P(x1, y0, z1)], c.side2 || c.side);
+  for (const [vis, x, col] of [[cx < x0 && c.side, x0, c.side], [cx > x1 && (c.side2 || c.side), x1, c.side2 || c.side]]) { if (!vis) continue; const q = [P(x, y0, zf), P(x, y1, zf), P(x, y1, z1), P(x, y0, z1)]; gPoly(o, q, col);
+    if (G.hq) { const g = o.createLinearGradient(q[0][0], 0, q[2][0], 0); g.addColorStop(0, "rgba(255,255,255,.06)"); g.addColorStop(1, "rgba(0,0,0,.22)"); gPoly(o, q, g); } }
   if (z0 < cz + .08) return null;
   const a = P(x0, y1, z0), d = P(x1, y0, z0), r = [a[0], a[1], d[0] - a[0], d[1] - a[1]];
-  if (c.front) { o.fillStyle = c.front; o.fillRect(...r); } if (c.paint) c.paint(o, ...r); return r; }
+  if (c.front) { o.fillStyle = c.front; o.fillRect(...r); } if (c.paint) c.paint(o, ...r);
+  /* light from the tubes above: a bright top edge, a darker foot, on every face that looks at you */
+  if (G.hq && r[2] > 3 && r[3] > 3 && !c.emissive) { const g = o.createLinearGradient(0, r[1], 0, r[1] + r[3]); g.addColorStop(0, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(0,0,0,.14)"); o.fillStyle = g; o.fillRect(...r); o.fillStyle = "rgba(255,255,255,.3)"; o.fillRect(r[0], r[1], r[2], Math.min(1.2, r[3])); }
+  return r; }
 /* a quad on the plane x = const (the face of something along a side wall) */
 const gQx = (o, x, y0, y1, z0, z1, fill) => { const cz = G.cam[2] + .08; if (z1 < cz) return; z0 = Math.max(z0, cz); gPoly(o, [gP(x, y0, z0), gP(x, y1, z0), gP(x, y1, z1), gP(x, y0, z1)], fill); };
 /* a soft shadow on the floor under something */
-function gShadow(o, x0, x1, z0, z1, a = .35){ for (let i = 6; i >= 1; i--) { const e = i * .04; const zz0 = Math.max(z0 - e, G.cam[2] + .1); if (z1 + e < zz0) continue; gPoly(o, [gP(x0 - e, 0, zz0), gP(x1 + e, 0, zz0), gP(x1 + e, 0, z1 + e), gP(x0 - e, 0, z1 + e)], `rgba(15,15,18,${a / 6})`); } }
+function gShadow(o, x0, x1, z0, z1, a = .35){
+  if (G.hq) { const zz0 = Math.max(z0, G.cam[2] + .1); if (z1 < zz0) return; const m = gP((x0 + x1) / 2, 0, (zz0 + z1) / 2); o.save(); o.filter = `blur(${Math.max(1, G.F * .07 / m[2]).toFixed(1)}px)`; gPoly(o, [gP(x0 - .03, 0, zz0), gP(x1 + .03, 0, zz0), gP(x1 + .03, 0, z1 + .03), gP(x0 - .03, 0, z1 + .03)], `rgba(12,12,15,${a * 1.25})`); o.restore(); return; }
+  for (let i = 6; i >= 1; i--) { const e = i * .04; const zz0 = Math.max(z0 - e, G.cam[2] + .1); if (z1 + e < zz0) continue; gPoly(o, [gP(x0 - e, 0, zz0), gP(x1 + e, 0, zz0), gP(x1 + e, 0, z1 + e), gP(x0 - e, 0, z1 + e)], `rgba(15,15,18,${a / 6})`); } }
 const gEll = (o, x, y, z, r, fill) => { const p = gP(x, y, z); if (p[2] < .9) return; const rx = G.F * r / p[2], ry = Math.max(1, G.F * Math.abs(y - G.cam[1]) * r / (p[2] * p[2])); o.fillStyle = fill; o.beginPath(); o.ellipse(p[0], p[1], rx, ry, 0, 0, 7); o.fill(); };
 const gLine = (o, a, b, col, w) => { const p = gP(...a), q = gP(...b); if (p[2] < .9 || q[2] < .9) return; o.strokeStyle = col; o.lineWidth = w; o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(q[0], q[1]); o.stroke(); };
 const gImg = name => { if (!name) return null; let im = G.img[name]; if (!im) { im = G.img[name] = new Image(); im.decoding = "async"; im.onload = () => { G.dirty = true; gKick(); }; im.src = name; } return im.complete && im.naturalWidth ? im : null; };
@@ -3265,7 +3330,7 @@ function gScene(o){
   gBox(o, [1.72, 3.18, 0, .48, 7.55, 7.98], {top: "#3a3330", side: "#231e1b", front: "#2b2522", paint: (o, x, y, w, h) => { o.fillStyle = gLin(o, x, y, x, y + h, [[0, "#3b332e"], [1, "#221d1a"]]); o.fillRect(x, y, w, h); o.fillStyle = "rgba(0,0,0,.45)"; for (const t of [.33, .66]) o.fillRect(x + w * t, y + h * .08, Math.max(1, w * .004), h * .84); o.fillStyle = "#b9a37a"; for (const t of [.3, .36, .63, .69]) o.fillRect(x + w * t, y + h * .45, w * .02, Math.max(1, h * .03)); } });
   gBox(o, [2.0, 2.4, .48, .56, 7.62, 7.9], {top: "#f4f4f6", side: "#cfd0d4", front: "#e9eaee", paint: (o, x, y, w, h) => { o.fillStyle = "#57d0ff"; o.fillRect(x + w * .1, y + h * .7, w * .2, Math.max(1, h * .12)); } });
   gBox(o, [2.62, 2.78, .48, .52, 7.6, 7.7], {top: "#1d1f24", side: "#111", front: "#16181c"});
-  gBox(o, [1.75, 3.15, 1.0, 1.79, 7.93, 7.97], {top: "#111", side: "#0a0a0a", front: "#0c0c0e", paint: (o, x, y, w, h) => { const im = gImg("shot-resolution.jpg"), sx = x + w * .012, sy = y + h * .02, sw = w * .976, sh = h * .955;
+  gBox(o, [1.75, 3.15, 1.0, 1.79, 7.93, 7.97], {emissive: 1, top: "#111", side: "#0a0a0a", front: "#0c0c0e", paint: (o, x, y, w, h) => { const im = gImg("shot-resolution.jpg"), sx = x + w * .012, sy = y + h * .02, sw = w * .976, sh = h * .955;
     if (im) { o.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth * sh / sw, sx, sy, sw, sh); o.fillStyle = "rgba(10,12,30,.18)"; o.fillRect(sx, sy, sw, sh); } else { o.fillStyle = "#1a1d3a"; o.fillRect(sx, sy, sw, sh); }
     o.fillStyle = gLin(o, sx, sy, sx + sw, sy + sh, [[0, "rgba(255,255,255,.1)"], [.4, "rgba(255,255,255,0)"]]); o.fillRect(sx, sy, sw, sh); } });
   /* a low beanbag in front of the TV */
@@ -3278,7 +3343,7 @@ function gScene(o){
   gBox(o, [-3.35, -1.75, .72, .76, 7.25, 7.95], {top: "#c8b08c", side: "#8a7356", front: "#a58a66"});
   for (const [x0, x1, im] of [[-3.2, -2.6, "shot-carpool.jpg"], [-2.54, -1.94, null]]) {
     gBox(o, [(x0 + x1) / 2 - .03, (x0 + x1) / 2 + .03, .76, .94, 7.7, 7.74], {top: "#333", side: "#2a2a2a", front: "#3a3a3d"});
-    gBox(o, [x0, x1, .92, 1.27, 7.64, 7.67], {top: "#1a1a1a", side: "#111", front: "#121214", paint: (o, x, y, w, h) => { const sx = x + w * .02, sy = y + h * .03, sw = w * .96, sh = h * .92, ii = im ? gImg(im) : T.code;
+    gBox(o, [x0, x1, .92, 1.27, 7.64, 7.67], {emissive: 1, top: "#1a1a1a", side: "#111", front: "#121214", paint: (o, x, y, w, h) => { const sx = x + w * .02, sy = y + h * .03, sw = w * .96, sh = h * .92, ii = im ? gImg(im) : T.code;
       if (ii) o.drawImage(ii, 0, 0, ii.naturalWidth || ii.width, (ii.naturalWidth || ii.width) * sh / sw, sx, sy, sw, sh); o.fillStyle = gLin(o, sx, sy, sx + sw, sy + sh, [[0, "rgba(255,255,255,.12)"], [.5, "rgba(255,255,255,0)"]]); o.fillRect(sx, sy, sw, sh); } }); }
   gBox(o, [-2.9, -2.35, .76, .78, 7.34, 7.5], {top: "#e9e9ec", side: "#bdbdc2", front: "#d0d0d4"});
   gBox(o, [-2.25, -2.18, .76, .785, 7.38, 7.48], {top: "#f2f2f4", side: "#c8c8cc", front: "#dcdce0"});
@@ -3311,7 +3376,7 @@ function gScene(o){
   /* Sightline: a high table with the tablet, the webcam and the Pi, and a pull-up banner */
   gShadow(o, 2.15, 2.85, 4.6, 5.2, .35); gShadow(o, 2.95, 3.5, 4.38, 4.6, .3);
   gBox(o, [2.95, 3.5, 0, .06, 4.4, 4.58], {top: "#bfc3c8", side: "#8e9298", front: "#a9adb2"});
-  gBox(o, [2.97, 3.48, .06, 1.96, 4.47, 4.49], {top: "#0d2244", side: "#0b1b36", front: "#0e2a55", paint: (o, x, y, w, h) => {
+  gBox(o, [2.97, 3.48, .06, 1.96, 4.47, 4.49], {emissive: 1, top: "#0d2244", side: "#0b1b36", front: "#0e2a55", paint: (o, x, y, w, h) => {
     o.fillStyle = gLin(o, x, y, x, y + h, [[0, "#14366e"], [.55, "#0d2752"], [1, "#081a38"]]); o.fillRect(x, y, w, h);
     const cx = x + w / 2, ey = y + h * .26, ew = w * .3; o.strokeStyle = "#7fe0ff"; o.lineWidth = Math.max(1, w * .02); o.beginPath(); o.moveTo(cx - ew, ey); o.quadraticCurveTo(cx, ey - ew * .9, cx + ew, ey); o.quadraticCurveTo(cx, ey + ew * .9, cx - ew, ey); o.stroke(); o.fillStyle = "#7fe0ff"; o.beginPath(); o.arc(cx, ey, ew * .32, 0, 7); o.fill();
     o.fillStyle = "#fff"; o.textAlign = "center"; o.font = `900 ${Math.max(6, w * .13)}px Manrope,sans-serif`; o.fillText("SIGHTLINE", cx, y + h * .44);
@@ -3322,17 +3387,20 @@ function gScene(o){
   gBox(o, [2.15, 2.85, .92, .96, 4.6, 5.2], {top: "#eceae5", side: "#c9c6bf", front: "#dcd9d2"});
   gBox(o, [2.18, 2.28, .96, 1.0, 4.95, 5.05], {top: "#d8392b", side: "#a52b20", front: "#e9e9e9"});   /* the Pi, in its red and white case */
   gBox(o, [2.49, 2.53, .96, 1.04, 4.86, 4.9], {top: "#444", side: "#333", front: "#3a3a3a"});
-  gBox(o, [2.28, 2.74, 1.02, 1.32, 4.78, 4.8], {top: "#1b1b1d", side: "#111", front: "#151517", paint: (o, x, y, w, h) => { const im = gImg("shot-sightline.jpg"), sx = x + w * .03, sy = y + h * .05, sw = w * .94, sh = h * .9;
+  gBox(o, [2.28, 2.74, 1.02, 1.32, 4.78, 4.8], {emissive: 1, top: "#1b1b1d", side: "#111", front: "#151517", paint: (o, x, y, w, h) => { const im = gImg("shot-sightline.jpg"), sx = x + w * .03, sy = y + h * .05, sw = w * .94, sh = h * .9;
     if (im) o.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth * sh / sw, sx, sy, sw, sh); else { o.fillStyle = "#eef3f7"; o.fillRect(sx, sy, sw, sh); } o.fillStyle = gLin(o, sx, sy, sx + sw, sy + sh, [[0, "rgba(255,255,255,.14)"], [.5, "rgba(255,255,255,0)"]]); o.fillRect(sx, sy, sw, sh); } });
   gBox(o, [2.46, 2.56, 1.32, 1.36, 4.78, 4.82], {top: "#2a2a2a", side: "#1a1a1a", front: "#222", paint: (o, x, y, w, h) => { o.fillStyle = "#0a0a0a"; o.beginPath(); o.arc(x + w / 2, y + h / 2, h * .35, 0, 7); o.fill(); o.fillStyle = "#3ef07a"; o.fillRect(x + w * .8, y + h * .3, Math.max(1, w * .05), Math.max(1, h * .2)); } });
+  if (G.hq) { o.save(); o.globalCompositeOperation = "lighter"; for (const [x, y, z, r, col] of [[2.45, 1.4, 7.9, .9, "90,120,255"], [-2.56, 1.1, 7.6, .55, "120,170,255"], [2.51, 1.17, 4.75, .4, "140,190,255"]]) { const p = gP(x, y, z); if (p[2] < .5) continue; const R = G.F * r / p[2], g = o.createRadialGradient(p[0], p[1], 0, p[0], p[1], R); g.addColorStop(0, `rgba(${col},.12)`); g.addColorStop(1, `rgba(${col},0)`); o.fillStyle = g; o.fillRect(p[0] - R, p[1] - R, R * 2, R * 2); } o.restore(); }
   /* the tubes overhead, and their glow */
   for (const x of [-1.5, 1.5]) for (const [z0, z1] of [[5.2, 6.8], [2.9, 4.5]]) { gBox(o, [x - .1, x + .1, 2.86, 2.93, z0, z1], {bot: "#e6e9ec", side: "#c9ccd0", front: "#dfe2e5"}); gBox(o, [x - .06, x + .06, 2.855, 2.86, z0 + .04, z1 - .04], {bot: "#ffffff", front: "#fff"});
     for (const z of [z0 + .2, z1 - .2]) gLine(o, [x, 2.93, z], [x, 3, z], "#8a8a8a", 1); }
   o.save(); o.globalCompositeOperation = "lighter"; for (const x of [-1.5, 1.5]) for (const z of [3.3, 4.1, 5.6, 6.4]) { const p = gP(x, 2.84, z); if (p[2] < .2) continue; const r = G.F * .7 / p[2], g = o.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, "rgba(255,255,250,.08)"); g.addColorStop(1, "rgba(255,255,250,0)"); o.fillStyle = g; o.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } o.restore();
   void now;
 }
-function gRender(){
-  const {W, H, dpr} = G, o = gcv.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0); o.imageSmoothingQuality = "high";
+function gRender(hq){
+  const {W, H} = G, dpr = hq ? G.dpr : Math.min(1, G.dpr) * .6, cw = Math.round(W * dpr), ch = Math.round(H * dpr); G.hq = hq;
+  if (gcv.width !== cw || gcv.height !== ch) { gcv.width = cw; gcv.height = ch; }
+  const o = gcv.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0); o.imageSmoothingQuality = hq ? "high" : "low";
   o.fillStyle = "#8b8e91"; o.fillRect(0, 0, W, H); gShell(o); gScene(o);
   gPlaceHots();
 }
@@ -3342,31 +3410,36 @@ function gPlaceHots(){ for (const s of GST) { const b = s.bb, pts = []; for (con
   const x0 = Math.max(0, Math.min(...pts.map(p => p[0]))), x1 = Math.min(G.W, Math.max(...pts.map(p => p[0]))), y0 = Math.max(0, Math.min(...pts.map(p => p[1]))), y1 = Math.min(G.H, Math.max(...pts.map(p => p[1])));
   el.style.transform = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px)`; el.style.width = Math.max(0, x1 - x0).toFixed(1) + "px"; el.style.height = Math.max(0, y1 - y0).toFixed(1) + "px"; } }
 /* ---------- the camera ---------- */
-const gHome = () => [0, 1.55, G.W < G.H ? .4 : -1.2];
+const gHome = () => [G.W < G.H ? (G.pan || 0) : 0, 1.55, G.W < G.H ? .4 : -1.2];
 function gFocusCam(s){ const {W, H, F} = G, nar = W <= 760, b = s.bb, c = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, s.k === "pi" ? 5.6 : s.k === "sightline" ? 4.7 : (b[4] + b[5]) / 2];
   const frac = nar ? .86 : s.side === "c" ? .6 : .48, Z = F * s.w / (frac * W), sxT = nar || s.side === "c" ? W / 2 : s.side === "r" ? W * .3 : W * .7, syT = nar ? H * .27 : s.side === "c" ? H * .38 : H / 2;
   const cam = [c[0] - (sxT - W / 2) * Z / F, c[1] + (syT - H / 2) * Z / F, c[2] - Z]; cam[0] = Math.max(GX0 + .5, Math.min(GX1 - .5, cam[0])); cam[1] = Math.max(nar ? .35 : .7, Math.min(2.5, cam[1])); cam[2] = Math.max(GZ0 + .3, cam[2]); return cam; }
 function gMove(to, dur){ G.from = G.cam.slice(); G.to = to; G.at = performance.now(); G.dur = reduce ? 1 : dur; gKick(); }
 function gKick(){ if (!G.raf && G.on) G.raf = requestAnimationFrame(gTick); }
+/* the garage is drawn once and then held still: the head drifting with the pointer only slides that picture on the GPU.
+   It is only redrawn while you walk to a station, at a lower resolution, then once more, sharp, when you arrive. */
 function gTick(now){ G.raf = 0; if (!G.on) return; let busy = false;
-  if (G.to) { const p = Math.min(1, (now - G.at) / G.dur), e = ease(p); G.base = G.from.map((v, i) => v + (G.to[i] - v) * e); if (p >= 1) { G.base = G.to; G.to = null; gArrived(); } else busy = true; G.dirty = true; }
-  /* the head drifts with the pointer (less when you're up close) */
-  const k = G.sel ? .25 : 1; for (let i = 0; i < 2; i++) { const d = G.lookT[i] * k - G.look[i]; if (Math.abs(d) > .002) { G.look[i] += d * .08; busy = true; G.dirty = true; } }
-  /* a slow device draws every other frame while the head drifts, so the pointer never feels sticky */
-  if (G.dirty && (G.to || (G.skip = !G.skip) || (G.cost || 0) < 12)) { G.cam = [G.base[0] + G.look[0], G.base[1] + G.look[1], G.base[2]]; G.dirty = false; const t0 = performance.now(); gRender(); G.cost = (G.cost || 8) * .8 + (performance.now() - t0) * .2; }
-  if (G.dirty) busy = true;
+  if (G.to) { const p = Math.min(1, (now - G.at) / G.dur), e = ease(p); G.cam = G.from.map((v, i) => v + (G.to[i] - v) * e);
+    if (p >= 1) { G.cam = G.to; G.to = null; gRender(true); gArrived(); } else { gRender(false); busy = true; } }
+  /* phones: dragging walks the camera along the room, drawn quickly while it moves and sharp once it stops */
+  else if (!G.sel && Math.abs((G.panT || 0) - (G.pan || 0)) > .002) { G.pan += (G.panT - G.pan) * .22; G.cam = gHome(); gRender(false); G.pdirty = true; busy = true; }
+  else if (G.dirty || (G.pdirty && !G.drag)) { G.dirty = G.pdirty = false; G.cam = G.sel ? G.cam : gHome(); gRender(true); }
+  if (G.pdirty && G.drag) busy = true;
+  const k = G.sel ? .3 : 1; for (let i = 0; i < 2; i++) { const d = G.lookT[i] * k - G.look[i]; if (Math.abs(d) > .0005) { G.look[i] += d * .09; busy = true; } }
+  gWorld.style.transform = `translate3d(${(-G.look[0] * G.W * .045).toFixed(2)}px,${(G.look[1] * G.H * .08).toFixed(2)}px,0) scale(1.05)`;
   if (busy) G.raf = requestAnimationFrame(gTick); }
-function gResize(){ const r = garEl.getBoundingClientRect(); G.W = r.width; G.H = r.height; G.dpr = Math.min(2, devicePixelRatio || 1); G.F = G.W < G.H ? G.W * 1.18 : Math.min(G.W * .77, G.H * 1.3);
-  gcv.width = Math.round(G.W * G.dpr); gcv.height = Math.round(G.H * G.dpr); if (!G.to) G.base = G.sel ? gFocusCam(GST.find(s => s.k === G.sel)) : gHome(); G.dirty = true; gKick(); }
-function gBuild(){ if (G.built) return; G.built = true; G.tex = gTextures(); G.base = gHome();
+function gResize(){ G.W = stage.clientWidth; G.H = stage.clientHeight; G.dpr = Math.min(2, devicePixelRatio || 1); G.F = G.W < G.H ? G.W * 1.18 : Math.min(G.W * .77, G.H * 1.3);
+  G.q = 0; if (!G.to) G.cam = G.sel ? gFocusCam(GST.find(s => s.k === G.sel)) : gHome(); G.dirty = true; gKick(); }
+function gBuild(){ if (G.built) return; G.built = true; G.tex = G.tex || gTextures();
   GST.forEach(s => { const b = document.createElement("button"); b.type = "button"; b.className = "g-hot" + (G.used.has(s.k) ? "" : " fresh"); b.dataset.k = s.k; b.setAttribute("aria-label", gTitle(s.k)); b.tabIndex = -1; s.el = b; gHots.appendChild(b); });
   gHots.addEventListener("click", e => { const b = e.target.closest(".g-hot"); if (b) gOpen(b.dataset.k); });
   gHots.addEventListener("pointerover", e => { const b = e.target.closest(".g-hot"); if (b) gTip(b); }); gHots.addEventListener("pointerout", e => { if (e.target.closest(".g-hot")) gTip(null); });
-  garEl.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || G.drag) return; const r = garEl.getBoundingClientRect(); G.lookT = [((e.clientX - r.left) / r.width - .5) * .7, -((e.clientY - r.top) / r.height - .5) * .3]; gKick(); });
+  garEl.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || G.drag) return; const r = garEl.getBoundingClientRect(); G.lookT = [((e.clientX - r.left) / r.width - .5), -((e.clientY - r.top) / r.height - .5)]; gKick(); });
   /* on touch, drag to look around the garage */
-  garEl.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest("button,a,.g-panel")) return; G.drag = [e.clientX, e.clientY, ...G.lookT]; });
-  addEventListener("pointermove", e => { if (!G.drag || !G.on) return; const nar = G.W < G.H; G.lookT = [Math.max(-1.3, Math.min(1.3, G.drag[2] - (e.clientX - G.drag[0]) / G.W * (nar ? 3 : 1.4))), Math.max(-.3, Math.min(.3, G.drag[3] + (e.clientY - G.drag[1]) / G.H * .6))]; gKick(); });
-  addEventListener("pointerup", () => { G.drag = null; });
+  garEl.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.target.closest(".g-panel,.g-back,.g-head")) return; G.drag = [e.clientX, e.clientY, ...G.lookT, G.panT || 0]; });
+  addEventListener("pointermove", e => { if (!G.drag || !G.on) return; const nar = G.W < G.H;
+    if (nar && !G.sel) { G.panT = Math.max(-1.9, Math.min(1.9, G.drag[4] - (e.clientX - G.drag[0]) / G.W * 4.5)); gKick(); return; } G.lookT = [Math.max(-.5, Math.min(.5, G.drag[2] - (e.clientX - G.drag[0]) / G.W * (nar ? 1.6 : 1))), Math.max(-.5, Math.min(.5, G.drag[3] + (e.clientY - G.drag[1]) / G.H))]; gKick(); });
+  addEventListener("pointerup", () => { if (G.drag) { G.drag = null; gKick(); } });
   $("gBack").addEventListener("click", leaveGarage); $("gStep").addEventListener("click", gStepBack); $("gX").addEventListener("click", gStepBack);
   ["pointerdown", "click", "wheel", "touchstart", "touchend"].forEach(t => garEl.addEventListener(t, e => e.stopPropagation(), {passive: true}));
   addEventListener("resize", () => { if (G.on) gResize(); });
@@ -3385,18 +3458,31 @@ function gView(k){
   return `<small class="g-kick">${bdEsc(s.kicker)}</small><h3>${bdEsc(s.title)}</h3><p>${bdEsc(s.text)}</p><div class="g-list">${(s.projects || []).map(p => `<article class="g-card">${p.img ? `<img src="${bdEsc(p.img)}" alt="" loading="lazy" decoding="async">` : ""}<div><b>${bdEsc(p.title)}</b><span>${bdEsc(p.text)}</span>${p.link ? `<a href="${bdEsc(p.link)}" target="_blank" rel="noopener">${bdEsc(p.linkText || "Open it")} <span aria-hidden="true">↗</span></a>` : ""}</div></article>`).join("")}</div>`;
 }
 /* ---------- in and out: through the bedroom door ---------- */
-function enterGarage(){ if (!bedOn || focOn || G.on || !RG || !bedGeo) return; bdTip(null); bdClose(true);
-  const door = bplanes.querySelector('[data-k="garage"]'); FOC = doorGeo(); focKind = "door"; focOn = true; bedEl.classList.add("focus"); stage.classList.add("focusing");
-  focFrom = focV; focGoal = 1; focAt = performance.now(); focT = reduce ? 1 : 1400; if (door) { door.style.transition = reduce ? "none" : "transform 1.1s cubic-bezier(.4,0,.2,1)"; door.style.transform = door.style.transform.replace(/ rotateY\([^)]*\)/, "") + " rotateY(80deg)"; } sfx("splash", .08); }
-function doorGeo(){ const {P, SW} = RG, {M} = bedGeo, D = P * 2.05 * M / (1.15 * P), E = [bX(.05) + Math.max(D, .5 * M), bY(-2.71), bZ(1.15)]; return {tx: SW / 2 - E[0], ty: P / 2 - E[1], tz: P - E[2], w: 0, h: 0}; }
-function garageShow(){ if (G.on) return; G.on = true; gBuild(); garEl.hidden = false; G.sel = null; G.look = [0, 0]; G.lookT = [0, 0]; $("gPanel").hidden = true; garEl.classList.remove("near");
-  gResize(); const h = gHome(); G.base = [h[0], h[1], h[2] - .8]; G.cam = G.base.slice(); gMove(h, 1600);
+function enterGarage(){ if (!bedOn || focOn || G.on || !RG || !bedGeo) return; bdTip(null); bdClose(true); gPrebuild();
+  FOC = doorGeo(); focKind = "door"; focOn = true; bedEl.classList.add("focus"); stage.classList.add("focusing");
+  focFrom = focV; focGoal = 1; focAt = performance.now(); focT = reduce ? 1 : 1500; }
+/* standing at the door: the wheel turns, the heavy door swings in, and you step through */
+const gDoor = () => bplanes.querySelector('[data-k="garage"]');
+let doorT = [];
+function doorOpen(){ const d = gDoor(); doorT.forEach(clearTimeout); if (!d) { garageShow(); return; } d.classList.add("spin"); sfx("splash", .06);
+  doorT = [setTimeout(() => { if (!focOn) return; d.style.transition = reduce ? "none" : "transform 1.1s cubic-bezier(.5,0,.2,1)"; d.style.transform = d.style.transform.replace(/ rotateY\([^)]*\)/, "") + " rotateY(80deg)"; }, reduce ? 0 : 900),
+    setTimeout(() => { if (focOn) garageShow(d.getBoundingClientRect()); }, reduce ? 0 : 1750)]; }
+function doorShut(then){ const d = gDoor(); doorT.forEach(clearTimeout); if (!d) { then(); return; } d.style.transition = reduce ? "none" : "transform 1s cubic-bezier(.4,0,.2,1)"; d.style.transform = d.style.transform.replace(/ rotateY\([^)]*\)/, "");
+  doorT = [setTimeout(() => d.classList.remove("spin"), reduce ? 0 : 700), setTimeout(then, reduce ? 0 : 1500)]; }
+function doorGeo(){ const {P, SW} = RG, {M} = bedGeo, D = 2.06 * M / .9, E = [bX(.05) + Math.max(D, .5 * M), bY(-1.97), bZ(1.12)]; return {tx: SW / 2 - E[0], ty: P / 2 - E[1], tz: P - E[2], w: 0, h: 0}; }
+function garageShow(from){ if (G.on) return; G.on = true; gBuild(); garEl.hidden = false; G.sel = null; G.look = [0, 0]; G.lookT = [0, 0]; $("gPanel").hidden = true; garEl.classList.remove("near");
+  G.pan = G.panT = 0; gResize(); G.cam = gHome(); G.dirty = false; gRender(true);
+  if (matchMedia("(pointer:coarse)").matches) garEl.querySelector(".bd-hint").lastChild.textContent = "Tap a station · drag to look around";
+  const sr = stage.getBoundingClientRect();
+  if (from && from.width && !reduce) { const l = Math.max(0, from.left - sr.left), t = Math.max(0, from.top - sr.top), r = Math.max(0, sr.right - from.right), b = Math.max(0, sr.bottom - from.bottom);
+    garEl.style.transition = "none"; garEl.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px)`; garEl.style.transform = "scale(1.12)"; garEl.style.opacity = "1"; void garEl.offsetWidth;
+    garEl.style.transition = "clip-path .85s cubic-bezier(.6,0,.2,1), transform 1.2s cubic-bezier(.2,.9,.3,1)"; garEl.style.clipPath = "inset(0px 0px 0px 0px)"; garEl.style.transform = "";
+    setTimeout(() => { garEl.style.transition = garEl.style.clipPath = garEl.style.opacity = ""; }, 1300); }
   requestAnimationFrame(() => garEl.classList.add("on")); stage.classList.add("ingarage");
   GST.forEach(s => s.el.tabIndex = 0); setTimeout(() => G.on && $("gBack").focus({preventScroll: true}), 700); }
 function leaveGarage(){ if (!G.on) return; G.on = false; cancelAnimationFrame(G.raf); G.raf = 0; G.sel = null; garEl.classList.remove("on"); stage.classList.remove("ingarage"); GST.forEach(s => s.el && (s.el.tabIndex = -1)); gTip(null);
   setTimeout(() => { if (!G.on) garEl.hidden = true; }, reduce ? 0 : 450);
-  const door = bplanes.querySelector('[data-k="garage"]'); setTimeout(() => { if (door && !G.on) door.style.transform = door.style.transform.replace(/ rotateY\([^)]*\)/, ""); }, reduce ? 0 : 900);
-  focOn = false; focFrom = focV; focGoal = 0; focAt = performance.now() + (reduce ? 0 : 250); focT = reduce ? 1 : 1400; }
+  setTimeout(() => doorShut(() => { if (G.on || !bedOn) return; focOn = false; focFrom = focV; focGoal = 0; focAt = performance.now(); focT = reduce ? 1 : 1400; }), reduce ? 0 : 350); }
 $("bdGar").addEventListener("click", e => { e.stopPropagation(); enterGarage(); });
 /* ---------- hotspots ---------- */
 function bdTip(b){ const t = $("bdTip"); if (!b || b.dataset.k.startsWith("star")) { t.classList.remove("on"); return; }
